@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Radar Asu — Screens (Print)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5F0E6;
+    --panel: #FBF7EF;
+    --panel-2: #EFE8D9;
+    --line: #E4DCC9;
+    --line-2: #D2C7AE;
+    --ink: #1A1814;
+    --ink-dim: #5a5648;
+    --ink-mute: #8a8472;
+    --gold: #B8892B;
+    --gold-deep: #8F6A1E;
+    --gold-soft: rgba(184,137,43,.1);
+    --danger: #C4422E;
+    --success: #2E7D4F;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    --serif: 'Instrument Serif', 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, system-ui, sans-serif;
+  }
+  html,body{margin:0;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact;}
+  body{background:#E4DCC9;color:var(--ink);font-family:var(--sans);}
+  *{box-sizing:border-box}
+  .mono{font-family:var(--mono);letter-spacing:-.01em}
+  .serif{font-family:var(--serif);letter-spacing:-.01em}
+
+  /* Placeholder tiles */
+  .stripe-tile{
+    position:relative; overflow:hidden;
+    background:
+      repeating-linear-gradient(135deg,
+        rgba(184,137,43,.09) 0 2px,
+        rgba(184,137,43,0) 2px 14px),
+      linear-gradient(180deg, #EFE8D9 0%, #E4DCC9 100%);
+    border:.5px solid var(--line);
+  }
+  .stripe-tile::after{
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(120% 80% at 30% 20%, rgba(184,137,43,.08), transparent 60%);
+    pointer-events:none;
+  }
+  .stripe-label{
+    position:absolute; top:10px; left:10px;
+    font-family:var(--mono); font-size:9.5px; color:var(--gold-deep);
+    letter-spacing:.1em; text-transform:uppercase;
+    background:rgba(255,251,240,.85); padding:4px 7px; border-radius:4px;
+    border:.5px solid rgba(184,137,43,.28);
+  }
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;
+    border:.5px solid var(--line-2); background:var(--panel); color:var(--ink-dim);
+    font-size:10.5px; font-weight:500; white-space:nowrap;
+  }
+  .chip[data-active="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+
+  /* Print layout */
+  .page{
+    width: 210mm; min-height: 297mm; padding: 14mm 12mm 10mm;
+    background: #E4DCC9;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, rgba(184,137,43,.12), transparent 50%),
+      radial-gradient(ellipse at 90% 100%, rgba(184,137,43,.08), transparent 50%);
+    margin: 0 auto 6mm;
+    position: relative;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .page-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom: 8mm; padding-bottom: 4mm;
+    border-bottom: .5px solid rgba(26,24,20,.25);
+  }
+  .page-head .kicker{ font-family:var(--mono); font-size:9.5px; letter-spacing:.18em; color:var(--gold-deep); text-transform:uppercase; margin-bottom:4px; }
+  .page-head h1{ margin:0; font-family:var(--serif); font-size:32px; font-weight:400; letter-spacing:-.015em; line-height:1.05; }
+  .page-head .subtitle{ margin-top:4px; font-size:11.5px; color:var(--ink-dim); max-width:110mm; }
+  .page-head .meta{ font-family:var(--mono); font-size:9.5px; color:var(--ink-dim); letter-spacing:.12em; text-align:right; }
+
+  .grid-3{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 8mm; align-items:start; }
+  .grid-2{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 10mm; align-items:start; }
+  .grid-1{ display:grid; grid-template-columns: 1fr; gap: 6mm; align-items:start; justify-items:center; }
+
+  /* Phone frame (simplified iOS) */
+  .phone{
+    position:relative;
+    width: 100%;
+    aspect-ratio: 9 / 19.5;
+    background: #1A1814;
+    border-radius: 28px;
+    padding: 6px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.08) inset,
+      0 12px 24px rgba(26,24,20,.2),
+      0 2px 6px rgba(26,24,20,.15);
+    break-inside: avoid;
+  }
+  .phone-screen{
+    position:relative; width:100%; height:100%;
+    background: var(--bg); border-radius: 22px; overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  .phone .notch{
+    position:absolute; top:6px; left:50%; transform:translateX(-50%);
+    width: 30%; height: 14px; background:#1A1814; border-radius: 0 0 10px 10px; z-index:5;
+  }
+  .status-bar{
+    height: 20px; flex-shrink:0;
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 4px 14px 0; font-family: -apple-system, 'SF Pro Text', sans-serif;
+    font-size: 10px; font-weight: 600; color: var(--ink);
+  }
+  .phone-body{
+    flex:1; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .phone-label{
+    text-align:center; margin-top: 3mm; font-family:var(--mono);
+    font-size: 9px; letter-spacing:.14em; color:var(--ink-dim); text-transform:uppercase;
+  }
+  .phone-caption{
+    text-align:center; margin-top: 1mm; font-family:var(--serif);
+    font-size: 13px; color:var(--ink); line-height:1.2;
+  }
+
+  /* Bottom nav (shared) */
+  .bnav{
+    display:grid; grid-template-columns:repeat(4,1fr); padding:8px 0 10px;
+    background:var(--panel); border-top:.5px solid var(--line);
+    flex-shrink:0;
+  }
+  .bnav-item{
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-family:var(--mono); font-size:7.5px; letter-spacing:.08em;
+    color: var(--ink-mute); text-transform:uppercase;
+  }
+  .bnav-item.on{ color:var(--ink); }
+  .bnav-item .glyph{ font-size:14px; color:var(--gold); }
+  .bnav-item:not(.on) .glyph{ color:var(--ink-mute); opacity:.75; }
+
+  /* Footer */
+  .page-foot{
+    position:absolute; bottom: 6mm; left: 12mm; right:12mm;
+    display:flex; justify-content:space-between;
+    font-family:var(--mono); font-size:8.5px; color:var(--ink-dim); letter-spacing:.1em;
+    text-transform:uppercase;
+  }
+
+  /* Cover page */
+  .cover{
+    display:flex; flex-direction:column; justify-content:space-between;
+    min-height:273mm;
+  }
+  .cover .hero-title{
+    margin: 14mm 0 0; font-family:var(--serif); font-size: 88px; line-height:.92;
+    letter-spacing:-.025em; font-weight:400; max-width: 170mm;
+  }
+  .cover .hero-title em{ font-style:italic; color:var(--gold-deep); }
+  .cover .hero-sub{
+    margin-top: 8mm; font-size: 16px; color: var(--ink-dim); max-width: 130mm; line-height:1.55;
+  }
+  .radar-mark{
+    display:inline-flex; align-items:center; gap:10px;
+  }
+  .radar-disc{
+    width:56px; height:56px; border-radius:16px; background: var(--ink);
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .cover-foot{
+    display:grid; grid-template-columns: repeat(4, 1fr); gap: 8mm;
+    padding-top: 10mm; border-top:.5px solid rgba(26,24,20,.25);
+  }
+  .cover-foot > div > .k{
+    font-family:var(--mono); font-size: 9px; color: var(--gold-deep);
+    letter-spacing:.16em; text-transform:uppercase;
+  }
+  .cover-foot > div > .v{
+    font-family:var(--serif); font-size: 18px; margin-top:3px; letter-spacing:-.01em;
+  }
+
+  /* Inner helpers replicating app visuals */
+  .cat-bar{
+    display:flex; gap:4px; padding: 6px 10px; overflow:hidden; flex-shrink:0;
+  }
+  .cat-bar .chip{ font-size:8.5px; padding:3px 7px; }
+  .post{
+    margin: 6px 10px; background: var(--panel); border: .5px solid var(--line);
+    border-radius: 10px; overflow: hidden;
+  }
+  .post .img{ aspect-ratio: 16/10; position:relative; }
+  .post .body{ padding: 8px 10px 10px; }
+  .post .tag{
+    font-family:var(--mono); font-size: 7.5px; color: var(--gold-deep);
+    letter-spacing:.14em; text-transform:uppercase;
+  }
+  .post h3{ margin: 3px 0 4px; font-size:11px; font-weight:600; line-height:1.2; }
+  .post .meta{ font-size: 9px; color: var(--ink-dim); }
+
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  @media print{
+    html, body{ background: #E4DCC9; }
+    .page{ margin: 0 auto; box-shadow:none; }
+    .noprint{ display:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ──────────────── COVER ──────────────── -->
+<section class="page cover">
+  <div>
+    <div class="radar-mark">
+      <span class="radar-disc">
+        <svg viewBox="0 0 48 48" width="34" height="34" fill="none">
+          <circle cx="24" cy="24" r="18" stroke="#B8892B" stroke-width="1.2" opacity=".35"/>
+          <circle cx="24" cy="24" r="11" stroke="#B8892B" stroke-width="1.2" opacity=".55"/>
+          <circle cx="24" cy="24" r="4"  fill="#B8892B"/>
+          <path d="M24 24 L38 14" stroke="#B8892B" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div>
+        <div class="mono" style="font-size:10px; color:var(--gold-deep); letter-spacing:.18em;">◈ RADAR</div>
+        <div class="serif" style="font-size:20px; margin-top:-2px;">Asunción</div>
+      </div>
+    </div>
+
+    <h1 class="hero-title">
+      Descubrí<br/>
+      qué está<br/>
+      pasando <em>hoy</em> en<br/>
+      Asunción.
+    </h1>
+    <p class="hero-sub">
+      Stories en vivo, feed curado por IA, reservas en un tap y un panel completo para negocios.
+      Prototipo de alta fidelidad — exportado para revisión.
+    </p>
+  </div>
+
+  <div>
+    <div class="cover-foot">
+      <div><div class="k">Producto</div><div class="v">Radar Asu v1</div></div>
+      <div><div class="k">Formato</div><div class="v">iOS · Web</div></div>
+      <div><div class="k">Screens</div><div class="v">16</div></div>
+      <div><div class="k">Fecha</div><div class="v" id="today">—</div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ──────────────── PAGE 1: HOME + DISCOVERY ──────────────── -->
+<section class="page">
+  <header class="page-head">
+    <div>
+      <div class="kicker">◉ 01 · DESCUBRIMIENTO</div>
+      <h1>Feed · Stories · Mapa</h1>
+      <div class="subtitle">Cómo encuentran planes los usuarios. Un feed curado con IA, stories en vivo con swipe vertical, y un mapa por barrios.</div>
+    </div>
+    <div class="meta">RADAR ASU · pg 01</div>
+  </header>
+
+  <div class="grid-3">
+    <!-- HOME FEED -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body">
+          <!-- hero greet -->
+          <div style="padding:8px 12px 6px;">
+            <div class="mono" style="font-size:7.5px; color:var(--gold-deep); letter-spacing:.16em;">◈ HOY · VILLA MORRA</div>
+            <div class="serif" style="font-size:20px; letter-spacing:-.01em; line-height:1.05; margin-top:2px;">Buenas noches,<br/>Camila.</div>
+          </div>
+          <!-- stories row -->
+          <div style="display:flex; gap:5px; padding: 4px 10px 6px; overflow:hidden;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+              <div class="stripe-tile" style="width:36px; height:36px; border-radius:99px; border:1.5px solid var(--gold);"></div>
+              <span style="font-size:6.5px; color:var(--ink-dim);">Tierra Col.</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+              <div class="stripe-tile" style="width:36px; height:36px; border-radius:99px; border:1.5px solid var(--gold);"></div>
+              <span style="font-size:6.5px; color:var(--ink-dim);">Kilkenny</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+              <div class="stripe-tile" style="width:36px; height:36px; border-radius:99px; border:1.5px solid var(--line-2);"></div>
+              <span style="font-size:6.5px; color:var(--ink-dim);">Sacram.</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+              <div class="stripe-tile" style="width:36px; height:36px; border-radius:99px; border:1.5px solid var(--line-2);"></div>
+              <span style="font-size:6.5px; color:var(--ink-dim);">Bolsi</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+              <div class="stripe-tile" style="width:36px; height:36px; border-radius:99px; border:1.5px solid var(--line-2);"></div>
+              <span style="font-size:6.5px; color:var(--ink-dim);">Paladar</span>
+            </div>
+          </div>
+          <!-- category chips -->
+          <div class="cat-bar">
+            <span class="chip" data-active="true">Todos</span>
+            <span class="chip">Afterwork</span>
+            <span class="chip">Cenas</span>
+            <span class="chip">Música</span>
+          </div>
+          <!-- posts -->
+          <div class="post">
+            <div class="img stripe-tile"><span class="stripe-label">DATE NIGHT</span></div>
+            <div class="body">
+              <div class="tag">◉ EVENTO · HOY 20:00</div>
+              <h3>Cena degustación 5 tiempos</h3>
+              <div class="meta">Tierra Colorada · Villa Morra · Gs. 320.000</div>
+            </div>
+          </div>
+          <div class="post">
+            <div class="img stripe-tile"><span class="stripe-label">NIGHTLIFE</span></div>
+            <div class="body">
+              <div class="tag">◈ EN VIVO · AHORA</div>
+              <h3>After office con DJ</h3>
+              <div class="meta">Sacramento · 2×1 en tragos</div>
+            </div>
+          </div>
+        </div>
+        <nav class="bnav">
+          <div class="bnav-item on"><span class="glyph">◉</span>Hoy</div>
+          <div class="bnav-item"><span class="glyph">◎</span>Mapa</div>
+          <div class="bnav-item"><span class="glyph">♡</span>Agenda</div>
+          <div class="bnav-item"><span class="glyph">◐</span>Perfil</div>
+        </nav>
+      </div>
+    </figure>
+    <figcaption class="phone-label">01 · HOME FEED</figcaption>
+
+    <!-- STORIES -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen" style="background:#1A1814;">
+        <div class="status-bar" style="color:#fff;"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body" style="background:#1A1814; position:relative;">
+          <div class="stripe-tile" style="position:absolute; inset:0; border-radius:0; filter: brightness(.7) saturate(.8);">
+            <span class="stripe-label">LIVE · HOY</span>
+          </div>
+          <!-- progress bars -->
+          <div style="position:absolute; top:6px; left:8px; right:8px; display:flex; gap:3px; z-index:2;">
+            <div style="flex:1; height:2px; background:rgba(255,255,255,.9); border-radius:2px;"></div>
+            <div style="flex:1; height:2px; background:rgba(255,255,255,.9); border-radius:2px;"></div>
+            <div style="flex:1; height:2px; background:rgba(255,255,255,.5); border-radius:2px;">
+              <div style="width:60%; height:100%; background:#fff; border-radius:2px;"></div>
+            </div>
+            <div style="flex:1; height:2px; background:rgba(255,255,255,.3); border-radius:2px;"></div>
+            <div style="flex:1; height:2px; background:rgba(255,255,255,.3); border-radius:2px;"></div>
+          </div>
+          <!-- header -->
+          <div style="position:absolute; top:20px; left:12px; right:12px; display:flex; gap:8px; align-items:center; z-index:2;">
+            <div style="width:28px; height:28px; border-radius:99px; background:linear-gradient(135deg,#B8892B,#8F6A1E); display:flex; align-items:center; justify-content:center; color:#FBF7EF; font-family:var(--serif); font-size:12px;">TC</div>
+            <div style="color:#fff; font-size:10px; flex:1;">
+              <div style="font-weight:600;">Tierra Colorada</div>
+              <div style="opacity:.7; font-size:8px;">Hace 12 min · Villa Morra</div>
+            </div>
+            <div style="color:rgba(255,255,255,.8); font-size:14px;">×</div>
+          </div>
+          <!-- sticker -->
+          <div style="position:absolute; bottom:80px; left:14px; background:rgba(26,24,20,.75); border:.5px solid rgba(255,255,255,.2); padding:8px 10px; border-radius:10px; backdrop-filter: blur(8px); z-index:2;">
+            <div class="mono" style="font-size:7px; color:#B8892B; letter-spacing:.14em;">◴ COMIENZA EN</div>
+            <div style="color:#fff; font-size:14px; font-family:var(--serif); margin-top:1px;">1h 46m</div>
+          </div>
+          <!-- reserve CTA -->
+          <div style="position:absolute; bottom:16px; left:12px; right:12px; z-index:2;">
+            <div style="background:#FBF7EF; color:#1A1814; padding:10px 12px; border-radius:999px; font-size:11px; font-weight:700; text-align:center;">
+              Reservar mesa · Gs. 320.000
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figcaption class="phone-label">02 · STORIES</figcaption>
+
+    <!-- MAP -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body" style="position:relative;">
+          <!-- faux map -->
+          <div style="flex:1; position:relative; background:
+            radial-gradient(circle at 30% 40%, rgba(184,137,43,.15), transparent 40%),
+            radial-gradient(circle at 70% 60%, rgba(46,125,79,.1), transparent 40%),
+            repeating-linear-gradient(90deg, transparent 0 18px, rgba(26,24,20,.06) 18px 19px),
+            repeating-linear-gradient(0deg, transparent 0 18px, rgba(26,24,20,.06) 18px 19px),
+            #EFE8D9;">
+            <!-- pins -->
+            <div style="position:absolute; top:28%; left:26%; width:8px; height:8px; border-radius:99px; background:#B8892B; box-shadow:0 0 0 3px rgba(184,137,43,.25);"></div>
+            <div style="position:absolute; top:40%; left:52%; width:10px; height:10px; border-radius:99px; background:#1A1814; box-shadow:0 0 0 4px rgba(26,24,20,.2); border:1px solid #B8892B;"></div>
+            <div style="position:absolute; top:55%; left:38%; width:8px; height:8px; border-radius:99px; background:#B8892B; box-shadow:0 0 0 3px rgba(184,137,43,.25);"></div>
+            <div style="position:absolute; top:68%; left:68%; width:8px; height:8px; border-radius:99px; background:#B8892B; box-shadow:0 0 0 3px rgba(184,137,43,.25);"></div>
+            <div style="position:absolute; top:22%; left:70%; width:8px; height:8px; border-radius:99px; background:#B8892B; box-shadow:0 0 0 3px rgba(184,137,43,.25);"></div>
+            <!-- user location -->
+            <div style="position:absolute; top:48%; left:46%; width:14px; height:14px; border-radius:99px; background:#2E7D4F; border:2.5px solid #fff; box-shadow:0 0 0 4px rgba(46,125,79,.2);"></div>
+
+            <!-- search pill -->
+            <div style="position:absolute; top:10px; left:10px; right:10px; background:rgba(251,247,239,.95); border:.5px solid var(--line); padding:8px 12px; border-radius:999px; font-size:10px; color:var(--ink-dim); display:flex; gap:8px; align-items:center;">
+              <span style="color:var(--gold);">◎</span>
+              <span>Villa Morra · 27 planes activos</span>
+            </div>
+
+            <!-- bottom sheet -->
+            <div style="position:absolute; bottom:0; left:0; right:0; background:var(--panel); border-top-left-radius:16px; border-top-right-radius:16px; padding:10px 12px 12px; border-top:.5px solid var(--line);">
+              <div style="width:30px; height:3px; background:var(--line-2); border-radius:2px; margin:0 auto 8px;"></div>
+              <div class="mono" style="font-size:8px; color:var(--gold-deep); letter-spacing:.14em;">◉ SELECCIONADO</div>
+              <div class="serif" style="font-size:14px; margin-top:2px;">Sacramento Brewing</div>
+              <div style="font-size:9px; color:var(--ink-dim); margin-top:2px;">Afterwork · A 320m · En vivo ahora</div>
+            </div>
+          </div>
+        </div>
+        <nav class="bnav">
+          <div class="bnav-item"><span class="glyph">◉</span>Hoy</div>
+          <div class="bnav-item on"><span class="glyph">◎</span>Mapa</div>
+          <div class="bnav-item"><span class="glyph">♡</span>Agenda</div>
+          <div class="bnav-item"><span class="glyph">◐</span>Perfil</div>
+        </nav>
+      </div>
+    </figure>
+    <figcaption class="phone-label">03 · MAPA</figcaption>
+  </div>
+
+  <div class="page-foot">
+    <span>RADAR ASU · PROTOTYPE</span>
+    <span>DISCOVERY · 01/06</span>
+  </div>
+</section>
+
+
+<!-- ──────────────── PAGE 2: PLAN DETAIL + PROFILE ──────────────── -->
+<section class="page">
+  <header class="page-head">
+    <div>
+      <div class="kicker">◉ 02 · CONVERSIÓN</div>
+      <h1>Plan · Switcher · Usuario</h1>
+      <div class="subtitle">El detalle del plan, el switcher que separa los dos tipos de cuenta, y el perfil del explorador con su agenda y recomendaciones.</div>
+    </div>
+    <div class="meta">RADAR ASU · pg 02</div>
+  </header>
+
+  <div class="grid-3">
+    <!-- PLAN DETAIL -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body">
+          <div class="stripe-tile" style="aspect-ratio:16/11; border-radius:0; flex-shrink:0;">
+            <span class="stripe-label">DATE NIGHT</span>
+            <div style="position:absolute; top:10px; right:10px; background:rgba(251,247,239,.9); border-radius:99px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; border:.5px solid var(--line);">←</div>
+          </div>
+          <div style="padding:10px 12px; flex:1; overflow:hidden;">
+            <div class="mono" style="font-size:7.5px; color:var(--gold-deep); letter-spacing:.16em;">◈ EN VIVO · HOY 20:00</div>
+            <div class="serif" style="font-size:18px; line-height:1.05; letter-spacing:-.01em; margin-top:2px;">Cena degustación<br/>5 tiempos</div>
+            <div style="font-size:10px; color:var(--ink-dim); margin-top:5px;">Tierra Colorada · Villa Morra</div>
+
+            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+              <span class="chip gold" style="background:var(--gold-soft); border-color:rgba(184,137,43,.3); color:var(--gold-deep); font-size:8px;">◴ 2h 30m</span>
+              <span class="chip" style="font-size:8px;">Gs. 320.000</span>
+              <span class="chip" style="font-size:8px;">✓ Verificado</span>
+            </div>
+
+            <!-- meta rows -->
+            <div style="margin-top:10px; border-top:.5px solid var(--line); padding-top:8px;">
+              <div style="display:flex; gap:8px; align-items:center; padding: 5px 0; font-size:9px;">
+                <span style="color:var(--gold); width:12px;">⌖</span><span style="color:var(--ink-dim); flex:1;">Av. España 1234</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; padding: 5px 0; font-size:9px;">
+                <span style="color:var(--gold); width:12px;">✆</span><span style="color:var(--ink-dim); flex:1;">+595 981 222 333</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; padding: 5px 0; font-size:9px;">
+                <span style="color:var(--gold); width:12px;">◷</span><span style="color:var(--ink-dim); flex:1;">18:00 – 02:00</span>
+              </div>
+            </div>
+          </div>
+          <!-- Sticky CTA -->
+          <div style="padding:8px 10px 10px; background:var(--panel); border-top:.5px solid var(--line); display:flex; gap:6px;">
+            <div style="flex:1; background:#1A1814; color:var(--bg); padding:8px; border-radius:8px; text-align:center; font-size:10px; font-weight:600;">Reservar · 320.000</div>
+            <div style="width:36px; height:32px; background:var(--panel-2); border:.5px solid var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold);">♡</div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figcaption class="phone-label">04 · DETALLE</figcaption>
+
+    <!-- ACCOUNT SWITCHER -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body">
+          <div style="padding:14px 12px 8px;">
+            <div class="mono" style="font-size:7.5px; color:var(--gold-deep); letter-spacing:.18em;">◈ RADAR · PERFIL</div>
+            <div class="serif" style="font-size:18px; line-height:1.1; margin-top:4px;">¿Cómo querés<br/>usar Radar hoy?</div>
+            <div style="font-size:9px; color:var(--ink-dim); margin-top:4px;">Tu cuenta tiene dos modos.</div>
+          </div>
+          <div style="padding: 6px 10px; display:flex; flex-direction:column; gap:8px;">
+            <!-- personal card -->
+            <div style="background:var(--panel); border:.5px solid var(--line); border-radius:12px; overflow:hidden;">
+              <div style="padding:10px 10px 8px; display:flex; gap:10px; align-items:center;">
+                <div style="width:34px; height:34px; border-radius:99px; background:linear-gradient(135deg,#B8892B,#8F6A1E); color:#FBF7EF; display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-size:14px;">CR</div>
+                <div style="flex:1;">
+                  <div class="mono" style="font-size:7px; color:var(--gold-deep); letter-spacing:.14em;">◐ PERSONAL</div>
+                  <div class="serif" style="font-size:13px; line-height:1.1;">Camila Rodríguez</div>
+                  <div style="font-size:8px; color:var(--ink-dim);">@camirod · Personal</div>
+                </div>
+                <span style="color:var(--ink-mute); font-size:14px;">›</span>
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(3,1fr); background:var(--panel-2); border-top:.5px solid var(--line); padding:5px 0;">
+                <div style="text-align:center;"><div class="serif" style="font-size:13px;">24</div><div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.1em;">GUARDADOS</div></div>
+                <div style="text-align:center; border-left:.5px solid var(--line); border-right:.5px solid var(--line);"><div class="serif" style="font-size:13px;">18</div><div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.1em;">ASIST.</div></div>
+                <div style="text-align:center;"><div class="serif" style="font-size:13px;">7</div><div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.1em;">RESEÑAS</div></div>
+              </div>
+            </div>
+            <!-- business card -->
+            <div style="background:#1A1814; color:#F5F0E6; border-radius:12px; overflow:hidden;">
+              <div style="padding:10px 10px 8px; display:flex; gap:10px; align-items:center;">
+                <div style="width:34px; height:34px; border-radius:99px; background:linear-gradient(135deg,#B8892B,#8F6A1E); color:#FBF7EF; display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-size:14px;">SB</div>
+                <div style="flex:1;">
+                  <div class="mono" style="font-size:7px; color:#B8892B; letter-spacing:.14em;">⚐ NEGOCIO</div>
+                  <div class="serif" style="font-size:13px; line-height:1.1;">Sacramento Brewing</div>
+                  <div style="font-size:8px; color:rgba(245,240,230,.65);">Cervecería · Villa Morra</div>
+                </div>
+                <span style="color:rgba(245,240,230,.5); font-size:14px;">›</span>
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(3,1fr); background:rgba(245,240,230,.05); border-top:.5px solid rgba(245,240,230,.1); padding:5px 0;">
+                <div style="text-align:center;"><div class="serif" style="font-size:13px;">12.4k</div><div class="mono" style="font-size:6.5px; color:rgba(245,240,230,.5); letter-spacing:.1em;">ALCANCE</div></div>
+                <div style="text-align:center; border-left:.5px solid rgba(245,240,230,.1); border-right:.5px solid rgba(245,240,230,.1);"><div class="serif" style="font-size:13px;">131</div><div class="mono" style="font-size:6.5px; color:rgba(245,240,230,.5); letter-spacing:.1em;">RESERV.</div></div>
+                <div style="text-align:center;"><div class="serif" style="font-size:13px;">3</div><div class="mono" style="font-size:6.5px; color:rgba(245,240,230,.5); letter-spacing:.1em;">POSTS</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <nav class="bnav">
+          <div class="bnav-item"><span class="glyph">◉</span>Hoy</div>
+          <div class="bnav-item"><span class="glyph">◎</span>Mapa</div>
+          <div class="bnav-item"><span class="glyph">♡</span>Agenda</div>
+          <div class="bnav-item on"><span class="glyph">◐</span>Perfil</div>
+        </nav>
+      </div>
+    </figure>
+    <figcaption class="phone-label">05 · SWITCHER</figcaption>
+
+    <!-- USER PROFILE -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body">
+          <div style="padding:12px; background:var(--panel); border-bottom:.5px solid var(--line);">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <div style="width:42px; height:42px; border-radius:99px; background:linear-gradient(135deg,#B8892B,#8F6A1E); color:#FBF7EF; display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-size:16px;">CR</div>
+              <div style="flex:1;">
+                <div class="serif" style="font-size:15px;">Camila Rodríguez</div>
+                <div class="mono" style="font-size:7.5px; color:var(--ink-mute); letter-spacing:.1em;">@CAMIROD</div>
+              </div>
+            </div>
+            <div style="font-size:9px; color:var(--ink-dim); margin-top:6px;">Buscando los mejores planes</div>
+            <div style="display:grid; grid-template-columns: repeat(3,1fr); padding: 6px 0 0; border-top:.5px solid var(--line); margin-top:8px;">
+              <div style="text-align:center;"><div class="serif" style="font-size:14px;">24</div><div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.1em;">GUARD.</div></div>
+              <div style="text-align:center;"><div class="serif" style="font-size:14px;">18</div><div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.1em;">ASIST.</div></div>
+              <div style="text-align:center;"><div class="serif" style="font-size:14px;">7</div><div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.1em;">RESEÑ.</div></div>
+            </div>
+          </div>
+          <div style="padding: 8px 10px;">
+            <div class="mono" style="font-size:7.5px; color:var(--ink-mute); letter-spacing:.14em;">PARA VOS · IA</div>
+            <div style="display:flex; gap:6px; margin-top:6px; overflow:hidden;">
+              <div style="min-width:90px; background:var(--panel); border:.5px solid var(--line); border-radius:8px; padding:7px;">
+                <div class="mono" style="font-size:6px; color:var(--gold-deep); letter-spacing:.12em;">TE RECOMEND.</div>
+                <div style="font-size:10px; font-weight:600; margin-top:2px;">La Cava</div>
+                <div class="stripe-tile" style="height:24px; margin-top:4px;"></div>
+              </div>
+              <div style="min-width:90px; background:var(--panel); border:.5px solid var(--line); border-radius:8px; padding:7px;">
+                <div class="mono" style="font-size:6px; color:var(--gold-deep); letter-spacing:.12em;">MATCH NUEVO</div>
+                <div style="font-size:10px; font-weight:600; margin-top:2px;">Paladar Criollo</div>
+                <div class="stripe-tile" style="height:24px; margin-top:4px;"></div>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; padding:6px 0; border-bottom:.5px solid var(--line); margin-top:6px;">
+              <span style="font-size:9px; font-weight:600; border-bottom:1.5px solid var(--ink); padding-bottom:4px;">Mi agenda <span class="mono" style="font-size:7px; color:var(--ink-mute);">3</span></span>
+              <span style="font-size:9px; color:var(--ink-mute);">Favoritos</span>
+              <span style="font-size:9px; color:var(--ink-mute);">Historial</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; padding:6px; margin-top:4px; background:var(--panel); border:.5px solid var(--line); border-radius:8px;">
+              <div style="width:28px; height:32px; background:var(--gold-soft); border:.5px solid rgba(184,137,43,.3); border-radius:5px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <div class="mono" style="font-size:5.5px; color:var(--gold-deep); letter-spacing:.1em;">HOY</div>
+                <div class="serif" style="font-size:11px; color:var(--gold-deep);">20:00</div>
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:9.5px; font-weight:600;">Cena degustación</div>
+                <div style="font-size:7.5px; color:var(--ink-dim); margin-top:1px;">Tierra Colorada</div>
+                <div class="mono" style="font-size:6.5px; color:var(--success); letter-spacing:.1em; margin-top:2px;">✓ RESERVADO · 2 PAX</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <nav class="bnav">
+          <div class="bnav-item"><span class="glyph">◉</span>Hoy</div>
+          <div class="bnav-item"><span class="glyph">◎</span>Mapa</div>
+          <div class="bnav-item"><span class="glyph">♡</span>Agenda</div>
+          <div class="bnav-item on"><span class="glyph">◐</span>Perfil</div>
+        </nav>
+      </div>
+    </figure>
+    <figcaption class="phone-label">06 · USUARIO</figcaption>
+  </div>
+
+  <div class="page-foot">
+    <span>RADAR ASU · PROTOTYPE</span>
+    <span>CONVERSIÓN · 02/06</span>
+  </div>
+</section>
+
+
+<!-- ──────────────── PAGE 3: BUSINESS ──────────────── -->
+<section class="page">
+  <header class="page-head">
+    <div>
+      <div class="kicker">⚐ 03 · NEGOCIO</div>
+      <h1>Panel · Publicar · Analytics</h1>
+      <div class="subtitle">El otro lado: locales, eventos y promotores crean posts con revisión, gestionan su inventario y miden el impacto real.</div>
+    </div>
+    <div class="meta">RADAR ASU · pg 03</div>
+  </header>
+
+  <div class="grid-3">
+    <!-- BUSINESS DASHBOARD -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body">
+          <div class="stripe-tile" style="height:60px; border-radius:0; flex-shrink:0;">
+            <span class="stripe-label">COVER</span>
+          </div>
+          <div style="padding: 18px 12px 8px; background:var(--panel); border-bottom:.5px solid var(--line); position:relative;">
+            <div style="position:absolute; top:-22px; left:12px; width:46px; height:46px; border-radius:12px; background:var(--panel); border:2px solid var(--panel); box-shadow:0 2px 6px rgba(26,24,20,.15); display:flex; align-items:center; justify-content:center;">
+              <div style="width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,#B8892B,#8F6A1E); color:#FBF7EF; display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-size:16px;">SB</div>
+            </div>
+            <div class="serif" style="font-size:16px; margin-top:4px;">Sacramento Brewing <span style="color:var(--gold); font-size:10px;">✓</span></div>
+            <div style="font-size:9px; color:var(--ink-dim);">Cervecería · Villa Morra</div>
+            <div style="display:flex; gap:5px; margin-top:8px;">
+              <div style="flex:1; background:#1A1814; color:var(--bg); padding:7px; border-radius:7px; text-align:center; font-size:9.5px; font-weight:600;">+ Crear publicación</div>
+              <div style="width:30px; background:var(--panel-2); border:.5px solid var(--line); border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:11px;">✎</div>
+            </div>
+          </div>
+          <div style="padding: 8px 10px;">
+            <div class="mono" style="font-size:7.5px; color:var(--ink-mute); letter-spacing:.14em;">RENDIMIENTO · MES</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px; margin-top:6px;">
+              <div style="padding:6px 8px; background:var(--panel); border:.5px solid var(--line); border-radius:7px;">
+                <div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.12em;">ALCANCE</div>
+                <div style="display:flex; align-items:baseline; gap:4px;">
+                  <div class="serif" style="font-size:14px;">12.4k</div>
+                  <div class="mono" style="font-size:7px; color:var(--success);">↑23%</div>
+                </div>
+              </div>
+              <div style="padding:6px 8px; background:var(--panel); border:.5px solid var(--line); border-radius:7px;">
+                <div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.12em;">RESERVAS</div>
+                <div style="display:flex; align-items:baseline; gap:4px;">
+                  <div class="serif" style="font-size:14px;">131</div>
+                  <div class="mono" style="font-size:7px; color:var(--success);">↑12%</div>
+                </div>
+              </div>
+              <div style="padding:6px 8px; background:var(--panel); border:.5px solid var(--line); border-radius:7px;">
+                <div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.12em;">CLICKS</div>
+                <div style="display:flex; align-items:baseline; gap:4px;">
+                  <div class="serif" style="font-size:14px;">1,924</div>
+                  <div class="mono" style="font-size:7px; color:var(--success);">↑18%</div>
+                </div>
+              </div>
+              <div style="padding:6px 8px; background:var(--panel); border:.5px solid var(--line); border-radius:7px;">
+                <div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.12em;">WHATSAPP</div>
+                <div style="display:flex; align-items:baseline; gap:4px;">
+                  <div class="serif" style="font-size:14px;">569</div>
+                  <div class="mono" style="font-size:7px; color:var(--success);">↑42%</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:8px; padding:7px; background:var(--panel); border:.5px solid var(--line); border-radius:7px;">
+              <div style="display:flex; gap:8px; align-items:center; padding: 3px 0;">
+                <span style="color:var(--gold); font-size:10px; width:12px;">◈</span>
+                <div style="flex:1;">
+                  <div style="font-size:9.5px; font-weight:500;">Mis publicaciones</div>
+                  <div style="font-size:7px; color:var(--ink-mute);">3 activas · 1 en revisión</div>
+                </div>
+                <span style="color:var(--ink-mute); font-size:10px;">›</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; padding: 3px 0; border-top:.5px solid var(--line);">
+                <span style="color:var(--gold); font-size:10px; width:12px;">▲</span>
+                <div style="flex:1;">
+                  <div style="font-size:9.5px; font-weight:500;">Analytics</div>
+                  <div style="font-size:7px; color:var(--ink-mute);">Alcance, clicks, reservas</div>
+                </div>
+                <span style="color:var(--ink-mute); font-size:10px;">›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <nav class="bnav">
+          <div class="bnav-item"><span class="glyph">◉</span>Hoy</div>
+          <div class="bnav-item"><span class="glyph">◎</span>Mapa</div>
+          <div class="bnav-item"><span class="glyph">♡</span>Agenda</div>
+          <div class="bnav-item on"><span class="glyph">◐</span>Perfil</div>
+        </nav>
+      </div>
+    </figure>
+    <figcaption class="phone-label">07 · NEGOCIO</figcaption>
+
+    <!-- CREATE POST -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body">
+          <div style="padding:8px 12px; display:flex; gap:8px; align-items:center; border-bottom:.5px solid var(--line); background:var(--panel);">
+            <div style="width:22px; height:22px; border:.5px solid var(--line); border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:10px;">←</div>
+            <div class="mono" style="flex:1; font-size:7.5px; color:var(--ink-mute); letter-spacing:.14em;">NUEVA PUBLICACIÓN</div>
+            <div class="mono" style="font-size:7.5px; color:var(--gold-deep); font-weight:700; letter-spacing:.1em;">PREVIEW</div>
+          </div>
+          <div style="padding: 10px 12px;">
+            <div class="mono" style="font-size:7.5px; color:var(--ink-mute); letter-spacing:.14em;">TIPO</div>
+            <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:4px; margin-top:5px;">
+              <div style="padding:8px 4px; background:#1A1814; color:var(--bg); border-radius:7px; text-align:center;">
+                <div style="font-size:14px; color:var(--gold);">◉</div>
+                <div style="font-size:9px; font-weight:600; margin-top:2px;">Evento</div>
+              </div>
+              <div style="padding:8px 4px; background:var(--panel); border:.5px solid var(--line); border-radius:7px; text-align:center;">
+                <div style="font-size:14px; color:var(--gold);">◈</div>
+                <div style="font-size:9px; font-weight:600; margin-top:2px;">Promo</div>
+              </div>
+              <div style="padding:8px 4px; background:var(--panel); border:.5px solid var(--line); border-radius:7px; text-align:center;">
+                <div style="font-size:14px; color:var(--gold);">○</div>
+                <div style="font-size:9px; font-weight:600; margin-top:2px;">Visita</div>
+              </div>
+            </div>
+            <div class="stripe-tile" style="height:60px; margin-top:8px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+              <div style="font-size:18px; color:var(--gold-deep);">⊞</div>
+              <div class="mono" style="font-size:7px; color:var(--ink-dim); letter-spacing:.12em; margin-top:2px;">SUBIR PORTADA</div>
+            </div>
+            <div style="margin-top:8px;">
+              <div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.14em; margin-bottom:3px;">TÍTULO</div>
+              <div style="height:26px; background:var(--panel); border:.5px solid var(--line-2); border-radius:6px; padding: 0 8px; display:flex; align-items:center; font-size:10px;">Viernes de jazz acústico</div>
+            </div>
+            <div style="margin-top:8px;">
+              <div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.14em; margin-bottom:3px;">FECHA Y HORA</div>
+              <div style="height:26px; background:var(--panel); border:.5px solid var(--line-2); border-radius:6px; padding: 0 8px; display:flex; align-items:center; font-size:10px;">Viernes 28 · 21:00</div>
+            </div>
+            <div style="margin-top:10px; padding:7px; background:var(--gold-soft); border:.5px solid rgba(184,137,43,.3); border-radius:6px; font-size:8px; color:var(--ink-dim); line-height:1.4; display:flex; gap:6px;">
+              <span style="color:var(--gold-deep); font-size:10px;">ⓘ</span>
+              <div>Revisión curatorial ≈ 15 min antes de aparecer en el feed.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figcaption class="phone-label">08 · CREAR POST</figcaption>
+
+    <!-- MY POSTS -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body">
+          <div style="padding:8px 12px; display:flex; gap:8px; align-items:center; border-bottom:.5px solid var(--line); background:var(--panel);">
+            <div style="width:22px; height:22px; border:.5px solid var(--line); border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:10px;">←</div>
+            <div class="mono" style="flex:1; font-size:7.5px; color:var(--ink-mute); letter-spacing:.14em;">MIS PUBLICACIONES</div>
+            <div style="background:#1A1814; color:var(--bg); padding:4px 7px; border-radius:5px; font-size:8px; font-weight:600;">+ Nueva</div>
+          </div>
+          <div style="padding:10px 10px 6px; background:var(--panel); border-bottom:.5px solid var(--line); display:grid; grid-template-columns: repeat(4,1fr); gap:4px; text-align:center;">
+            <div><div class="serif" style="font-size:18px;">5</div><div class="mono" style="font-size:6px; color:var(--ink-mute); letter-spacing:.12em;">TOTAL</div></div>
+            <div><div class="serif" style="font-size:18px; color:var(--success);">3</div><div class="mono" style="font-size:6px; color:var(--ink-mute); letter-spacing:.12em;">EN VIVO</div></div>
+            <div><div class="serif" style="font-size:18px; color:var(--gold-deep);">1</div><div class="mono" style="font-size:6px; color:var(--ink-mute); letter-spacing:.12em;">REVISIÓN</div></div>
+            <div><div class="serif" style="font-size:18px; color:var(--ink-mute);">1</div><div class="mono" style="font-size:6px; color:var(--ink-mute); letter-spacing:.12em;">ARCHIV.</div></div>
+          </div>
+          <div style="padding: 8px 10px;">
+            <!-- post 1 -->
+            <div style="background:var(--panel); border:.5px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:6px;">
+              <div style="display:flex; gap:6px; padding:6px;">
+                <div class="stripe-tile" style="width:34px; height:34px; border-radius:5px; flex-shrink:0;"></div>
+                <div style="flex:1;">
+                  <div class="mono" style="font-size:6.5px; color:var(--success); letter-spacing:.14em;">● EN VIVO</div>
+                  <div style="font-size:9px; font-weight:600; margin-top:1px;">After office con DJ</div>
+                  <div class="mono" style="font-size:6px; color:var(--ink-mute); letter-spacing:.08em; margin-top:1px;">HOY · 19:00</div>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(5,1fr); background:var(--panel-2); border-top:.5px solid var(--line);">
+                <div style="padding:4px 2px; text-align:center; border-right:.5px solid var(--line);"><div class="mono" style="font-size:8px; font-weight:700;">2.8k</div><div class="mono" style="font-size:5.5px; color:var(--ink-mute); letter-spacing:.1em;">VIST.</div></div>
+                <div style="padding:4px 2px; text-align:center; border-right:.5px solid var(--line);"><div class="mono" style="font-size:8px; font-weight:700;">412</div><div class="mono" style="font-size:5.5px; color:var(--ink-mute); letter-spacing:.1em;">CLICK</div></div>
+                <div style="padding:4px 2px; text-align:center; border-right:.5px solid var(--line);"><div class="mono" style="font-size:8px; font-weight:700;">89</div><div class="mono" style="font-size:5.5px; color:var(--ink-mute); letter-spacing:.1em;">SAVE</div></div>
+                <div style="padding:4px 2px; text-align:center; border-right:.5px solid var(--line);"><div class="mono" style="font-size:8px; font-weight:700;">124</div><div class="mono" style="font-size:5.5px; color:var(--ink-mute); letter-spacing:.1em;">WAPP</div></div>
+                <div style="padding:4px 2px; text-align:center;"><div class="mono" style="font-size:8px; font-weight:700;">38</div><div class="mono" style="font-size:5.5px; color:var(--ink-mute); letter-spacing:.1em;">RES.</div></div>
+              </div>
+            </div>
+            <!-- post 2 in review -->
+            <div style="background:var(--panel); border:.5px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:6px;">
+              <div style="display:flex; gap:6px; padding:6px;">
+                <div class="stripe-tile" style="width:34px; height:34px; border-radius:5px; flex-shrink:0;"></div>
+                <div style="flex:1;">
+                  <div class="mono" style="font-size:6.5px; color:var(--gold-deep); letter-spacing:.14em;">◴ EN REVISIÓN</div>
+                  <div style="font-size:9px; font-weight:600; margin-top:1px;">Viernes de jazz acústico</div>
+                  <div class="mono" style="font-size:6px; color:var(--ink-mute); letter-spacing:.08em; margin-top:1px;">VIE 28 · 21:00</div>
+                </div>
+              </div>
+              <div style="padding:5px 8px; background:var(--gold-soft); font-size:7.5px; color:var(--ink-dim); border-top:.5px solid var(--line);">
+                <span style="color:var(--gold-deep);">ⓘ</span> Enviada hace 12 min · <span class="mono" style="color:var(--gold-deep);">≈ 3 MIN</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figcaption class="phone-label">09 · MIS POSTS</figcaption>
+  </div>
+
+  <div class="page-foot">
+    <span>RADAR ASU · PROTOTYPE</span>
+    <span>NEGOCIO · 03/06</span>
+  </div>
+</section>
+
+
+<!-- ──────────────── PAGE 4: ANALYTICS + AUTH ──────────────── -->
+<section class="page">
+  <header class="page-head">
+    <div>
+      <div class="kicker">◈ 04 · MEDICIÓN & ENTRADA</div>
+      <h1>Analytics · Landing · Signup</h1>
+      <div class="subtitle">Métricas por publicación, audiencia por barrio, y el primer contacto del usuario: landing con 3 opciones de auth.</div>
+    </div>
+    <div class="meta">RADAR ASU · pg 04</div>
+  </header>
+
+  <div class="grid-3">
+    <!-- ANALYTICS -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body">
+          <div style="padding:10px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:.5px solid var(--line);">
+            <div>
+              <div class="serif" style="font-size:14px;">Sacramento Brewing</div>
+              <div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.12em;">ÚLTIMOS 30 DÍAS</div>
+            </div>
+            <div style="display:flex; gap:2px; background:var(--panel); border:.5px solid var(--line); border-radius:5px; padding:2px;">
+              <span class="mono" style="padding:3px 5px; font-size:7px; color:var(--ink-dim); letter-spacing:.08em;">7D</span>
+              <span class="mono" style="padding:3px 5px; font-size:7px; background:#1A1814; color:var(--bg); border-radius:3px; letter-spacing:.08em;">30D</span>
+              <span class="mono" style="padding:3px 5px; font-size:7px; color:var(--ink-dim); letter-spacing:.08em;">AÑO</span>
+            </div>
+          </div>
+          <div style="margin:8px 10px 0; padding:10px; background:var(--panel); border:.5px solid var(--line); border-radius:10px;">
+            <div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.14em;">ALCANCE TOTAL</div>
+            <div style="display:flex; align-items:baseline; gap:6px; margin-top:2px;">
+              <div class="serif" style="font-size:22px;">12,428</div>
+              <div class="mono" style="font-size:8px; color:var(--success);">↑23%</div>
+            </div>
+            <svg viewBox="0 0 300 60" style="width:100%; height:50px; margin-top:6px;">
+              <defs>
+                <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#B8892B" stop-opacity=".3"/>
+                  <stop offset="100%" stop-color="#B8892B" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M 0,50 L 10,44 L 25,46 L 40,38 L 55,40 L 70,30 L 85,32 L 100,22 L 115,26 L 130,14 L 150,18 L 170,10 L 190,16 L 210,6 L 230,12 L 250,4 L 270,10 L 290,2 L 300,0 L 300,60 L 0,60 Z" fill="url(#sparkGrad)"/>
+              <path d="M 0,50 L 10,44 L 25,46 L 40,38 L 55,40 L 70,30 L 85,32 L 100,22 L 115,26 L 130,14 L 150,18 L 170,10 L 190,16 L 210,6 L 230,12 L 250,4 L 270,10 L 290,2 L 300,0" fill="none" stroke="#B8892B" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div style="padding: 8px 10px 0; display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
+            <div style="padding:6px 8px; background:var(--panel); border:.5px solid var(--line); border-radius:6px;">
+              <div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.12em;">VISTAS ÚNICAS</div>
+              <div style="display:flex; align-items:baseline; gap:4px;"><div class="serif" style="font-size:12px;">8,214</div><div class="mono" style="font-size:7px; color:var(--success);">↑18%</div></div>
+              <div style="margin-top:4px; height:2px; background:var(--line); border-radius:2px;"><div style="width:62%; height:100%; background:var(--gold); border-radius:2px;"></div></div>
+            </div>
+            <div style="padding:6px 8px; background:var(--panel); border:.5px solid var(--line); border-radius:6px;">
+              <div class="mono" style="font-size:6.5px; color:var(--ink-mute); letter-spacing:.12em;">WHATSAPP</div>
+              <div style="display:flex; align-items:baseline; gap:4px;"><div class="serif" style="font-size:12px;">569</div><div class="mono" style="font-size:7px; color:var(--success);">↑42%</div></div>
+              <div style="margin-top:4px; height:2px; background:var(--line); border-radius:2px;"><div style="width:94%; height:100%; background:var(--gold); border-radius:2px;"></div></div>
+            </div>
+          </div>
+          <div style="padding: 8px 10px 0;">
+            <div class="mono" style="font-size:7px; color:var(--ink-mute); letter-spacing:.14em;">AUDIENCIA · BARRIO</div>
+            <div style="background:var(--panel); border:.5px solid var(--line); border-radius:6px; padding:6px; margin-top:4px;">
+              <div style="display:flex; gap:5px; align-items:center; padding: 2px 0;">
+                <div style="width:55px; font-size:8px;">Villa Morra</div>
+                <div style="flex:1; height:3px; background:var(--line); border-radius:2px;"><div style="width:85%; height:100%; background:var(--gold); border-radius:2px;"></div></div>
+                <div class="mono" style="font-size:7px; color:var(--ink-mute); width:22px; text-align:right;">34%</div>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center; padding: 2px 0;">
+                <div style="width:55px; font-size:8px;">Carmelitas</div>
+                <div style="flex:1; height:3px; background:var(--line); border-radius:2px;"><div style="width:55%; height:100%; background:var(--gold); border-radius:2px;"></div></div>
+                <div class="mono" style="font-size:7px; color:var(--ink-mute); width:22px; text-align:right;">22%</div>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center; padding: 2px 0;">
+                <div style="width:55px; font-size:8px;">Mercedes</div>
+                <div style="flex:1; height:3px; background:var(--line); border-radius:2px;"><div style="width:45%; height:100%; background:var(--gold); border-radius:2px;"></div></div>
+                <div class="mono" style="font-size:7px; color:var(--ink-mute); width:22px; text-align:right;">18%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figcaption class="phone-label">10 · ANALYTICS</figcaption>
+
+    <!-- LANDING AUTH -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body" style="position:relative;">
+          <div style="position:absolute; top:-40px; right:-40px; width:160px; height:160px; border-radius:999px; background:radial-gradient(circle, rgba(184,137,43,.18), transparent 70%); pointer-events:none;"></div>
+          <div style="position:absolute; bottom:-40px; left:-40px; width:140px; height:140px; border-radius:999px; background:radial-gradient(circle, rgba(184,137,43,.1), transparent 70%); pointer-events:none;"></div>
+          <div style="padding: 16px 14px 0;">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <div style="width:32px; height:32px; border-radius:10px; background:#1A1814; display:flex; align-items:center; justify-content:center;">
+                <svg viewBox="0 0 48 48" width="20" height="20" fill="none">
+                  <circle cx="24" cy="24" r="18" stroke="#B8892B" stroke-width="1.5" opacity=".35"/>
+                  <circle cx="24" cy="24" r="11" stroke="#B8892B" stroke-width="1.5" opacity=".55"/>
+                  <circle cx="24" cy="24" r="4" fill="#B8892B"/>
+                </svg>
+              </div>
+              <div>
+                <div class="mono" style="font-size:7px; color:var(--gold-deep); letter-spacing:.18em;">◈ RADAR</div>
+                <div class="serif" style="font-size:12px;">Asunción</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding: 20px 14px 0; flex:1;">
+            <div class="serif" style="font-size:26px; line-height:1; letter-spacing:-.02em;">
+              Descubrí<br/>
+              qué está<br/>
+              pasando <em style="font-style:italic; color:var(--gold-deep);">hoy</em><br/>
+              en Asunción 🔥
+            </div>
+            <div style="font-size:10px; color:var(--ink-dim); margin-top:10px; line-height:1.5;">
+              Stories en vivo, reservas en un tap y los mejores planes curados por IA.
+            </div>
+            <div style="display:flex; gap:5px; margin-top:14px; padding:7px 8px; background:var(--panel); border:.5px solid var(--line); border-radius:8px; align-items:center;">
+              <span style="width:6px; height:6px; border-radius:99px; background:var(--danger);"></span>
+              <span class="mono" style="font-size:7px; color:var(--ink-dim); letter-spacing:.1em;">EN VIVO · <b style="color:var(--ink);">27 planes</b> · hace 2 min</span>
+            </div>
+          </div>
+          <div style="padding: 14px; display:flex; flex-direction:column; gap:6px;">
+            <div style="padding:9px; background:var(--panel); border:.5px solid var(--line-2); border-radius:8px; display:flex; align-items:center; justify-content:center; gap:6px; font-size:10px; font-weight:600;">
+              <svg width="12" height="12" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.5 13.3l7.9 6.1C12.3 13.7 17.7 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.9 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.9c-.6 3-2.3 5.6-4.9 7.3l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.7z"/>
+                <path fill="#FBBC05" d="M10.4 28.6c-.5-1.5-.8-3-.8-4.6 0-1.6.3-3.1.8-4.6L2.5 13.3C.9 16.5 0 20.1 0 24s.9 7.5 2.5 10.7l7.9-6.1z"/>
+                <path fill="#34A853" d="M24 48c6.2 0 11.5-2.1 15.3-5.6l-7.6-5.9c-2.1 1.4-4.7 2.2-7.7 2.2-6.3 0-11.7-4.2-13.6-10l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/>
+              </svg>
+              Continuar con Google
+            </div>
+            <div style="padding:9px; background:#1A1814; color:var(--bg); border-radius:8px; text-align:center; font-size:10px; font-weight:600;">
+              ✉ Crear cuenta con email
+            </div>
+            <div style="text-align:center; font-size:9px; color:var(--ink-dim); padding:4px;">
+              ¿Ya tenés cuenta? <b style="color:var(--ink); text-decoration:underline; text-decoration-color:var(--gold);">Iniciar sesión</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figcaption class="phone-label">11 · LANDING AUTH</figcaption>
+
+    <!-- ROLE PICK -->
+    <figure class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="status-bar"><span>20:14</span><span>●● ◉</span></div>
+        <div class="phone-body">
+          <div style="padding:8px 12px; display:flex; gap:6px; align-items:center; border-bottom:.5px solid var(--line);">
+            <div style="width:22px; height:22px; border:.5px solid var(--line); border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:10px;">←</div>
+            <div style="flex:1; display:flex; gap:3px; justify-content:center; align-items:center;">
+              <span style="width:4px; height:4px; border-radius:3px; background:var(--gold);"></span>
+              <span style="width:4px; height:4px; border-radius:3px; background:var(--gold);"></span>
+              <span style="width:14px; height:4px; border-radius:3px; background:var(--gold);"></span>
+              <span style="width:4px; height:4px; border-radius:3px; background:var(--line-2);"></span>
+            </div>
+            <div style="width:22px;"></div>
+          </div>
+          <div style="padding: 14px 12px 8px;">
+            <div class="mono" style="font-size:7.5px; color:var(--gold-deep); letter-spacing:.18em;">◈ PASO 3 DE 4</div>
+            <div class="serif" style="font-size:18px; line-height:1.1; letter-spacing:-.01em; margin-top:4px;">¿Qué te trae a<br/>Radar, Camila?</div>
+            <div style="font-size:9px; color:var(--ink-dim); margin-top:4px;">Elegí cómo querés empezar. Podés activar el otro modo después.</div>
+          </div>
+          <div style="padding: 6px 12px; display:flex; flex-direction:column; gap:7px;">
+            <div style="background:var(--panel); border:.5px solid var(--line); border-radius:10px; padding:10px;">
+              <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+                <div style="width:28px; height:28px; border-radius:7px; background:var(--gold-soft); color:var(--gold); display:flex; align-items:center; justify-content:center; font-size:13px;">◐</div>
+                <div style="flex:1;">
+                  <div class="serif" style="font-size:12px; font-weight:500;">Usuario / Explorador</div>
+                  <div style="font-size:8px; color:var(--ink-dim); margin-top:1px;">"Quiero descubrir planes"</div>
+                </div>
+                <span style="color:var(--ink-mute); font-size:12px;">›</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2px 6px; padding-top:6px; border-top:.5px solid var(--line);">
+                <div style="font-size:8px; color:var(--ink-dim);"><span style="color:var(--gold);">·</span> Feed IA</div>
+                <div style="font-size:8px; color:var(--ink-dim);"><span style="color:var(--gold);">·</span> Stories</div>
+                <div style="font-size:8px; color:var(--ink-dim);"><span style="color:var(--gold);">·</span> Reservas</div>
+                <div style="font-size:8px; color:var(--ink-dim);"><span style="color:var(--gold);">·</span> Historial</div>
+              </div>
+            </div>
+            <div style="background:#1A1814; color:var(--bg); border-radius:10px; padding:10px;">
+              <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+                <div style="width:28px; height:28px; border-radius:7px; background:rgba(245,240,230,.08); color:var(--gold); display:flex; align-items:center; justify-content:center; font-size:13px;">⚐</div>
+                <div style="flex:1;">
+                  <div class="serif" style="font-size:12px; font-weight:500;">Negocio / Anunciante</div>
+                  <div style="font-size:8px; color:rgba(245,240,230,.65); margin-top:1px;">"Quiero publicar mi negocio"</div>
+                </div>
+                <span style="color:rgba(245,240,230,.5); font-size:12px;">›</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2px 6px; padding-top:6px; border-top:.5px solid rgba(245,240,230,.12);">
+                <div style="font-size:8px; color:rgba(245,240,230,.7);"><span style="color:var(--gold);">·</span> Eventos</div>
+                <div style="font-size:8px; color:rgba(245,240,230,.7);"><span style="color:var(--gold);">·</span> Analytics</div>
+                <div style="font-size:8px; color:rgba(245,240,230,.7);"><span style="color:var(--gold);">·</span> Reservas</div>
+                <div style="font-size:8px; color:rgba(245,240,230,.7);"><span style="color:var(--gold);">·</span> Verificado</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figcaption class="phone-label">12 · TIPO DE CUENTA</figcaption>
+  </div>
+
+  <div class="page-foot">
+    <span>RADAR ASU · PROTOTYPE</span>
+    <span>MEDICIÓN & ENTRADA · 04/06</span>
+  </div>
+</section>
+
+
+<!-- ──────────────── PAGE 5: DESIGN SYSTEM ──────────────── -->
+<section class="page">
+  <header class="page-head">
+    <div>
+      <div class="kicker">◎ 05 · FOUNDATIONS</div>
+      <h1>Sistema visual</h1>
+      <div class="subtitle">Paleta cálida, tipografía editorial y componentes que construyen toda la experiencia. Menos azul de fintech, más revista de barrio.</div>
+    </div>
+    <div class="meta">RADAR ASU · pg 05</div>
+  </header>
+
+  <!-- Color -->
+  <div style="background:var(--panel); border-radius:14px; padding: 10mm; margin-bottom: 6mm;">
+    <div class="mono" style="font-size:10px; color:var(--ink-mute); letter-spacing:.16em; margin-bottom:8px;">COLOR</div>
+    <div style="display:grid; grid-template-columns: repeat(8, 1fr); gap: 6mm;">
+      <div>
+        <div style="aspect-ratio:1; background:#F5F0E6; border:.5px solid var(--line); border-radius:8px;"></div>
+        <div class="mono" style="font-size:8px; color:var(--ink-dim); margin-top:4px; letter-spacing:.08em;">BG</div>
+        <div class="mono" style="font-size:8px; color:var(--ink-mute); letter-spacing:.08em;">#F5F0E6</div>
+      </div>
+      <div>
+        <div style="aspect-ratio:1; background:#FBF7EF; border:.5px solid var(--line); border-radius:8px;"></div>
+        <div class="mono" style="font-size:8px; color:var(--ink-dim); margin-top:4px; letter-spacing:.08em;">PANEL</div>
+        <div class="mono" style="font-size:8px; color:var(--ink-mute); letter-spacing:.08em;">#FBF7EF</div>
+      </div>
+      <div>
+        <div style="aspect-ratio:1; background:#EFE8D9; border:.5px solid var(--line); border-radius:8px;"></div>
+        <div class="mono" style="font-size:8px; color:var(--ink-dim); margin-top:4px; letter-spacing:.08em;">PANEL-2</div>
+        <div class="mono" style="font-size:8px; color:var(--ink-mute); letter-spacing:.08em;">#EFE8D9</div>
+      </div>
+      <div>
+        <div style="aspect-ratio:1; background:#1A1814; border-radius:8px;"></div>
+        <div class="mono" style="font-size:8px; color:var(--ink-dim); margin-top:4px; letter-spacing:.08em;">INK</div>
+        <div class="mono" style="font-size:8px; color:var(--ink-mute); letter-spacing:.08em;">#1A1814</div>
+      </div>
+      <div>
+        <div style="aspect-ratio:1; background:#B8892B; border-radius:8px;"></div>
+        <div class="mono" style="font-size:8px; color:var(--ink-dim); margin-top:4px; letter-spacing:.08em;">GOLD</div>
+        <div class="mono" style="font-size:8px; color:var(--ink-mute); letter-spacing:.08em;">#B8892B</div>
+      </div>
+      <div>
+        <div style="aspect-ratio:1; background:#8F6A1E; border-radius:8px;"></div>
+        <div class="mono" style="font-size:8px; color:var(--ink-dim); margin-top:4px; letter-spacing:.08em;">GOLD DEEP</div>
+        <div class="mono" style="font-size:8px; color:var(--ink-mute); letter-spacing:.08em;">#8F6A1E</div>
+      </div>
+      <div>
+        <div style="aspect-ratio:1; background:#2E7D4F; border-radius:8px;"></div>
+        <div class="mono" style="font-size:8px; color:var(--ink-dim); margin-top:4px; letter-spacing:.08em;">SUCCESS</div>
+        <div class="mono" style="font-size:8px; color:var(--ink-mute); letter-spacing:.08em;">#2E7D4F</div>
+      </div>
+      <div>
+        <div style="aspect-ratio:1; background:#C4422E; border-radius:8px;"></div>
+        <div class="mono" style="font-size:8px; color:var(--ink-dim); margin-top:4px; letter-spacing:.08em;">DANGER</div>
+        <div class="mono" style="font-size:8px; color:var(--ink-mute); letter-spacing:.08em;">#C4422E</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Type -->
+  <div style="background:var(--panel); border-radius:14px; padding: 10mm; margin-bottom: 6mm;">
+    <div class="mono" style="font-size:10px; color:var(--ink-mute); letter-spacing:.16em; margin-bottom:10px;">TIPOGRAFÍA</div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 8mm;">
+      <div>
+        <div class="serif" style="font-size:44px; line-height:1; letter-spacing:-.015em;">Aa</div>
+        <div class="mono" style="font-size:9px; color:var(--ink-mute); letter-spacing:.12em; margin-top:8px;">INSTRUMENT SERIF</div>
+        <div class="serif" style="font-size:14px; margin-top:4px;">Headlines & display</div>
+      </div>
+      <div>
+        <div style="font-family:var(--sans); font-size:44px; font-weight:500; line-height:1; letter-spacing:-.01em;">Aa</div>
+        <div class="mono" style="font-size:9px; color:var(--ink-mute); letter-spacing:.12em; margin-top:8px;">INTER</div>
+        <div style="font-size:14px; margin-top:4px;">Body & UI</div>
+      </div>
+      <div>
+        <div class="mono" style="font-size:44px; font-weight:500; line-height:1;">Aa</div>
+        <div class="mono" style="font-size:9px; color:var(--ink-mute); letter-spacing:.12em; margin-top:8px;">JETBRAINS MONO</div>
+        <div class="mono" style="font-size:14px; margin-top:4px;">Metadata & labels</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Components -->
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 6mm;">
+    <div style="background:var(--panel); border-radius:14px; padding: 8mm;">
+      <div class="mono" style="font-size:10px; color:var(--ink-mute); letter-spacing:.16em; margin-bottom:10px;">CHIPS</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="chip" data-active="true">Todos</span>
+        <span class="chip">Afterwork</span>
+        <span class="chip">Cenas</span>
+        <span class="chip" style="background:var(--gold-soft); color:var(--gold-deep); border-color:rgba(184,137,43,.4);">● EN VIVO</span>
+        <span class="chip">Música</span>
+        <span class="chip">Date night</span>
+      </div>
+      <div class="mono" style="font-size:10px; color:var(--ink-mute); letter-spacing:.16em; margin:16px 0 10px;">BUTTONS</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <span style="background:#1A1814; color:var(--bg); padding:8px 14px; border-radius:8px; font-size:12px; font-weight:600;">Reservar →</span>
+        <span style="background:transparent; color:var(--ink); border:.5px solid var(--line-2); padding:8px 14px; border-radius:8px; font-size:12px; font-weight:600;">Editar</span>
+        <span style="background:var(--gold-soft); color:var(--gold-deep); padding:5px 10px; border-radius:99px; font-family:var(--mono); font-size:10px; letter-spacing:.1em;">◈ EN VIVO</span>
+      </div>
+    </div>
+
+    <div style="background:var(--panel); border-radius:14px; padding: 8mm;">
+      <div class="mono" style="font-size:10px; color:var(--ink-mute); letter-spacing:.16em; margin-bottom:10px;">ICONOGRAFÍA</div>
+      <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap: 6px;">
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">◉</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">◎</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">◈</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">⌖</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">♡</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">✦</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">◐</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">⚐</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">◴</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">⊞</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">✉</div>
+        <div style="aspect-ratio:1; background:var(--panel-2); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px;">▲</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-foot">
+    <span>RADAR ASU · PROTOTYPE</span>
+    <span>FOUNDATIONS · 05/06</span>
+  </div>
+</section>
+
+
+<!-- ──────────────── PAGE 6: USER JOURNEY ──────────────── -->
+<section class="page">
+  <header class="page-head">
+    <div>
+      <div class="kicker">◈ 06 · FLUJO END-TO-END</div>
+      <h1>De descubrir a reservar</h1>
+      <div class="subtitle">El recorrido principal del usuario, con los estados clave que lo llevan desde el feed hasta la reserva confirmada.</div>
+    </div>
+    <div class="meta">RADAR ASU · pg 06</div>
+  </header>
+
+  <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 4mm; margin-bottom: 6mm;">
+    <!-- step 1 -->
+    <div>
+      <div style="aspect-ratio: 9 / 16.5; background:#1A1814; border-radius:20px; padding:4px; box-shadow: 0 4px 10px rgba(26,24,20,.12);">
+        <div style="width:100%; height:100%; background:var(--bg); border-radius:16px; overflow:hidden; position:relative;">
+          <div class="stripe-tile" style="height:40%; border-radius:0;"></div>
+          <div style="padding:6px 8px;">
+            <div class="mono" style="font-size:6px; color:var(--gold-deep); letter-spacing:.14em;">◈ HOY · 20:00</div>
+            <div class="serif" style="font-size:11px; line-height:1.1; margin-top:2px;">Cena<br/>degustación</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:4mm;">
+        <div class="mono" style="font-size:8px; color:var(--gold-deep); letter-spacing:.14em;">◉ PASO 1</div>
+        <div style="font-size:11px; font-weight:600; margin-top:2px;">Feed</div>
+        <div style="font-size:9px; color:var(--ink-dim); margin-top:2px;">Ve posts curados por categoría y barrio.</div>
+      </div>
+    </div>
+    <!-- step 2 -->
+    <div>
+      <div style="aspect-ratio: 9 / 16.5; background:#1A1814; border-radius:20px; padding:4px; box-shadow: 0 4px 10px rgba(26,24,20,.12);">
+        <div style="width:100%; height:100%; background:#1A1814; border-radius:16px; overflow:hidden; position:relative;">
+          <div class="stripe-tile" style="position:absolute; inset:0; filter:brightness(.65); border-radius:0;"></div>
+          <div style="position:absolute; top:6px; left:6px; right:6px; display:flex; gap:2px;">
+            <div style="flex:1; height:1.5px; background:#fff;"></div>
+            <div style="flex:1; height:1.5px; background:#fff;"></div>
+            <div style="flex:1; height:1.5px; background:rgba(255,255,255,.4);"><div style="width:50%; height:100%; background:#fff;"></div></div>
+          </div>
+          <div style="position:absolute; bottom:8px; left:6px; right:6px; background:var(--bg); color:var(--ink); text-align:center; padding:5px; border-radius:99px; font-size:8px; font-weight:700;">Reservar</div>
+        </div>
+      </div>
+      <div style="margin-top:4mm;">
+        <div class="mono" style="font-size:8px; color:var(--gold-deep); letter-spacing:.14em;">◉ PASO 2</div>
+        <div style="font-size:11px; font-weight:600; margin-top:2px;">Stories</div>
+        <div style="font-size:9px; color:var(--ink-dim); margin-top:2px;">Swipe vertical con stickers de fecha y precio.</div>
+      </div>
+    </div>
+    <!-- step 3 -->
+    <div>
+      <div style="aspect-ratio: 9 / 16.5; background:#1A1814; border-radius:20px; padding:4px; box-shadow: 0 4px 10px rgba(26,24,20,.12);">
+        <div style="width:100%; height:100%; background:var(--bg); border-radius:16px; overflow:hidden; position:relative;">
+          <div class="stripe-tile" style="height:42%; border-radius:0;"></div>
+          <div style="padding:6px 8px;">
+            <div class="mono" style="font-size:5.5px; color:var(--gold-deep); letter-spacing:.14em;">◈ EN VIVO</div>
+            <div class="serif" style="font-size:10px; line-height:1.1; margin-top:2px;">Cena<br/>degustación</div>
+            <div style="display:flex; gap:3px; margin-top:4px;">
+              <span style="padding:2px 4px; background:var(--gold-soft); border:.5px solid rgba(184,137,43,.3); border-radius:99px; font-size:6px; color:var(--gold-deep); font-family:var(--mono);">◴ 2h 30m</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:4mm;">
+        <div class="mono" style="font-size:8px; color:var(--gold-deep); letter-spacing:.14em;">◉ PASO 3</div>
+        <div style="font-size:11px; font-weight:600; margin-top:2px;">Detalle</div>
+        <div style="font-size:9px; color:var(--ink-dim); margin-top:2px;">Fotos, precio, horarios y reviews.</div>
+      </div>
+    </div>
+    <!-- step 4 -->
+    <div>
+      <div style="aspect-ratio: 9 / 16.5; background:#1A1814; border-radius:20px; padding:4px; box-shadow: 0 4px 10px rgba(26,24,20,.12);">
+        <div style="width:100%; height:100%; background:var(--bg); border-radius:16px; overflow:hidden; position:relative; padding: 16px 8px 0;">
+          <div class="mono" style="font-size:6px; color:var(--ink-mute); letter-spacing:.14em;">RESERVAR</div>
+          <div class="serif" style="font-size:11px; margin-top:2px;">2 personas</div>
+          <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:2px; margin-top:6px;">
+            <div style="padding:4px 2px; background:var(--panel); border:.5px solid var(--line); border-radius:4px; text-align:center; font-size:7px;">19:30</div>
+            <div style="padding:4px 2px; background:#1A1814; color:var(--bg); border-radius:4px; text-align:center; font-size:7px; font-weight:600;">20:00</div>
+            <div style="padding:4px 2px; background:var(--panel); border:.5px solid var(--line); border-radius:4px; text-align:center; font-size:7px;">20:30</div>
+            <div style="padding:4px 2px; background:var(--panel); border:.5px solid var(--line); border-radius:4px; text-align:center; font-size:7px;">21:00</div>
+          </div>
+          <div style="position:absolute; bottom:8px; left:6px; right:6px; background:#1A1814; color:var(--bg); padding:5px; border-radius:6px; text-align:center; font-size:8px; font-weight:700;">Confirmar · 640k</div>
+        </div>
+      </div>
+      <div style="margin-top:4mm;">
+        <div class="mono" style="font-size:8px; color:var(--gold-deep); letter-spacing:.14em;">◉ PASO 4</div>
+        <div style="font-size:11px; font-weight:600; margin-top:2px;">Reserva</div>
+        <div style="font-size:9px; color:var(--ink-dim); margin-top:2px;">Hora, pax y confirmación en un tap.</div>
+      </div>
+    </div>
+    <!-- step 5 -->
+    <div>
+      <div style="aspect-ratio: 9 / 16.5; background:#1A1814; border-radius:20px; padding:4px; box-shadow: 0 4px 10px rgba(26,24,20,.12);">
+        <div style="width:100%; height:100%; background:var(--bg); border-radius:16px; overflow:hidden; position:relative; display:flex; flex-direction:column; justify-content:center; align-items:center; padding: 12px 8px;">
+          <div style="width:40px; height:40px; border-radius:99px; background:var(--gold-soft); border:2px solid #2E7D4F; display:flex; align-items:center; justify-content:center; color:#2E7D4F; font-size:18px;">✓</div>
+          <div class="serif" style="font-size:12px; margin-top:8px; text-align:center;">Reserva<br/>confirmada</div>
+          <div style="font-size:7px; color:var(--ink-dim); margin-top:4px; text-align:center;">Te enviamos el ticket por WhatsApp</div>
+          <div style="background:var(--panel); border:.5px solid var(--line); border-radius:5px; padding:4px 6px; margin-top:6px; font-family:var(--mono); font-size:6px; color:var(--gold-deep);">#R-2847</div>
+        </div>
+      </div>
+      <div style="margin-top:4mm;">
+        <div class="mono" style="font-size:8px; color:var(--success); letter-spacing:.14em;">◉ PASO 5</div>
+        <div style="font-size:11px; font-weight:600; margin-top:2px;">Confirmación</div>
+        <div style="font-size:9px; color:var(--ink-dim); margin-top:2px;">Ticket + aviso al negocio + agenda.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Closing block -->
+  <div style="background:#1A1814; color:var(--bg); border-radius:14px; padding: 10mm; display:grid; grid-template-columns: 1.4fr 1fr; gap: 10mm; align-items:center;">
+    <div>
+      <div class="mono" style="font-size:10px; color:var(--gold); letter-spacing:.18em;">◈ NEXT STEPS</div>
+      <div class="serif" style="font-size:28px; line-height:1.05; margin-top:8px; letter-spacing:-.015em;">Del prototipo al MVP</div>
+      <div style="font-size:11px; color:rgba(245,240,230,.7); margin-top:6px; line-height:1.5; max-width:90mm;">
+        Validar flujos con usuarios de Asunción · conectar Google OAuth + backend · integrar WhatsApp Business API · onboardear 10 negocios piloto en Villa Morra.
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 4mm;">
+      <div style="padding:4mm; border:.5px solid rgba(245,240,230,.15); border-radius:8px;">
+        <div class="mono" style="font-size:8px; color:var(--gold); letter-spacing:.16em;">DISEÑO</div>
+        <div class="serif" style="font-size:18px; margin-top:4px;">Listo</div>
+      </div>
+      <div style="padding:4mm; border:.5px solid rgba(245,240,230,.15); border-radius:8px;">
+        <div class="mono" style="font-size:8px; color:var(--gold); letter-spacing:.16em;">FRONTEND</div>
+        <div class="serif" style="font-size:18px; margin-top:4px;">2 sem</div>
+      </div>
+      <div style="padding:4mm; border:.5px solid rgba(245,240,230,.15); border-radius:8px;">
+        <div class="mono" style="font-size:8px; color:var(--gold); letter-spacing:.16em;">BACKEND</div>
+        <div class="serif" style="font-size:18px; margin-top:4px;">3 sem</div>
+      </div>
+      <div style="padding:4mm; border:.5px solid rgba(245,240,230,.15); border-radius:8px;">
+        <div class="mono" style="font-size:8px; color:var(--gold); letter-spacing:.16em;">PILOTO</div>
+        <div class="serif" style="font-size:18px; margin-top:4px;">Q2</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-foot">
+    <span>RADAR ASU · PROTOTYPE</span>
+    <span>END-TO-END · 06/06</span>
+  </div>
+</section>
+
+<script>
+  document.getElementById('today').textContent = new Date().toLocaleDateString('es-PY', { day:'2-digit', month:'short', year:'numeric' }).toUpperCase();
+</script>
+
+</body>
+</html>
