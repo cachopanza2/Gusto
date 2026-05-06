@@ -337,10 +337,11 @@ function HeroHeader() {
 
 function BottomNav({ screen, onNav }) {
   const items = [
-    { id:'home',    label:'Hoy',    glyph:'◉' },
-    { id:'map',     label:'Mapa',   glyph:'◎' },
-    { id:'saved',   label:'Agenda', glyph:'♡' },
-    { id:'account', label:'Perfil', glyph:'◐' },
+    { id:'home',    label:'Hoy',     glyph:'◉' },
+    { id:'map',     label:'Mapa',    glyph:'◎' },
+    { id:'terraza', label:'Terraza', glyph:'🌳' },
+    { id:'saved',   label:'Agenda',  glyph:'♡' },
+    { id:'account', label:'Perfil',  glyph:'◐' },
   ];
   return (
     <nav style={{
