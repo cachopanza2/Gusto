@@ -63,6 +63,7 @@ function App() {
     if (screen === 'create-post') return <window.CreatePostScreen onNav={nav}/>;
     if (screen === 'my-posts')    return <window.MyPostsScreen onNav={nav}/>;
     if (screen === 'analytics')   return <window.AnalyticsScreen onNav={nav}/>;
+    if (screen === 'terraza')     return <window.TerrazaScreen onNav={nav}/>;
     if (screen === 'profile' && currentPlan) return <window.ProfileScreen plan={currentPlan} onBack={() => setScreen('home')} onNav={nav} screen="profile"/>;
     if (screen === 'saved')   return (
       <div style={{height:'100%', display:'flex', flexDirection:'column', background:'var(--bg)'}}>
