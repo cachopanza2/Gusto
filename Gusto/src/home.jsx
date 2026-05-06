@@ -288,20 +288,22 @@ function AhoraMismo({ plans, onOpen }) {
   );
 }
 
-function HeroHeader() {
+function HeroHeader({ searchText, onSearchChange }) {
   return (
-    <div style={{ padding:'18px 16px 14px' }}>
+    <div style={{ padding:'14px 16px' }}>
       {/* Top bar */}
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:18 }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:14 }}>
         <window.RadarWordmark />
         <div style={{ display:'flex', gap:6 }}>
           <button style={{
             width:36, height:36, borderRadius:10, border:'.5px solid var(--line-2)',
             background:'transparent', color:'var(--ink)', cursor:'pointer',
-          }}>◉</button>
+            fontSize:16,
+          }}>⚙️</button>
           <button style={{
             width:36, height:36, borderRadius:10, border:'.5px solid var(--line-2)',
             background:'transparent', color:'var(--ink)', cursor:'pointer', position:'relative',
+            fontSize:16,
           }}>
             ♡
             <span style={{
@@ -312,24 +314,68 @@ function HeroHeader() {
         </div>
       </div>
 
+      {/* Search bar */}
+      <div style={{ marginBottom:12 }}>
+        <div style={{
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'center',
+        }}>
+          <input
+            type="text"
+            placeholder="Buscar planes, venues..."
+            value={searchText}
+            onChange={(e) => onSearchChange(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '10px 12px 10px 36px',
+              fontSize: 14,
+              border: '.5px solid var(--line)',
+              borderRadius: 'var(--radius)',
+              background: 'var(--panel)',
+              color: 'var(--ink)',
+              fontFamily: 'inherit',
+              transition: 'border-color .2s',
+            }}
+            onFocus={(e) => {
+              e.currentTarget.style.borderColor = 'var(--line-2)';
+              e.currentTarget.style.background = 'var(--bg)';
+            }}
+            onBlur={(e) => {
+              e.currentTarget.style.borderColor = 'var(--line)';
+              e.currentTarget.style.background = 'var(--panel)';
+            }}
+          />
+          <span style={{
+            position: 'absolute',
+            left: 12,
+            color: 'var(--ink-dim)',
+            fontSize: 14,
+            pointerEvents: 'none',
+          }}>
+            🔍
+          </span>
+        </div>
+      </div>
+
       {/* Date */}
       <div className="mono" style={{
-        fontSize:10.5, color:'var(--ink-mute)', letterSpacing:'.18em', marginBottom:14,
+        fontSize:10.5, color:'var(--ink-mute)', letterSpacing:'.18em', marginBottom:10,
       }}>
         {window.todayStr()}
       </div>
 
       {/* Headline */}
       <h1 style={{
-        margin:0, fontSize:38, lineHeight:1.02, letterSpacing:'-.02em', fontWeight:400,
+        margin:0, fontSize:32, lineHeight:1.05, letterSpacing:'-.02em', fontWeight:400,
         fontFamily:'var(--serif)',
       }}>
-        HOY en <span style={{ fontStyle:'italic', color:'var(--gold)' }}>Asunción</span>.
+        HOY en <span style={{ fontStyle:'italic', color:'var(--gold)' }}>Asunción</span>
       </h1>
       <p style={{
-        margin:'10px 0 0', fontSize:13, color:'var(--ink-dim)', lineHeight:1.45, maxWidth:300,
+        margin:'6px 0 0', fontSize:12, color:'var(--ink-dim)', lineHeight:1.4,
       }}>
-        Si no lo viste acá, te lo perdiste. <span style={{color:'var(--ink-mute)'}}>Lo mejor, en 30 segundos.</span>
+        Si no lo viste acá, te lo perdiste
       </p>
     </div>
   );
@@ -376,6 +422,7 @@ function BottomNav({ screen, onNav }) {
 function HomeScreen({ onOpen, onNav, screen }) {
   const [section, setSection] = React.useState('all');
   const [filter, setFilter] = React.useState('all');
+  const [searchText, setSearchText] = React.useState('');
 
   // When a Fever-style section is active, group plans by that section; else show rails for all sections
   const plansBySection = React.useMemo(() => {
@@ -383,6 +430,18 @@ function HomeScreen({ onOpen, onNav, screen }) {
     window.SECTIONS.forEach(s => { map[s.id] = window.PLANS.filter(p => p.section === s.id); });
     return map;
   }, []);
+
+  // Search and filter logic
+  const filterPlans = (plans) => {
+    return plans.filter(p => {
+      const matchesSearch = searchText === '' ||
+        p.title.toLowerCase().includes(searchText.toLowerCase()) ||
+        p.venue.toLowerCase().includes(searchText.toLowerCase()) ||
+        p.neighborhood.toLowerCase().includes(searchText.toLowerCase());
+      const matchesCategory = filter === 'all' || p.cat === filter;
+      return matchesSearch && matchesCategory;
+    });
+  };
 
   const showAllSections = section === 'all';
   const activeSection = window.SECTIONS.find(s => s.id === section);
@@ -394,7 +453,7 @@ function HomeScreen({ onOpen, onNav, screen }) {
       background:'var(--bg)', overflow:'hidden',
     }}>
       <div style={{ flex:1, overflowY:'auto', paddingBottom:4 }} className="nofx">
-        <HeroHeader />
+        <HeroHeader searchText={searchText} onSearchChange={setSearchText} />
 
         {/* Fever-style section tabs */}
         <div style={{
@@ -437,11 +496,46 @@ function HomeScreen({ onOpen, onNav, screen }) {
 
         {showAllSections ? (
           <>
-            <AhoraMismo plans={window.PLANS} onOpen={onOpen} />
-            {window.SECTIONS.map(s => (
-              <SectionRail key={s.id} section={s} plans={plansBySection[s.id]} onOpen={onOpen}/>
-            ))}
-            <div style={{ height:28 }}/>
+            {searchText ? (
+              <>
+                <div style={{ padding:'0 16px 12px' }}>
+                  <QuickFilters active={filter} onChange={setFilter} />
+                </div>
+                <div style={{
+                  padding:'0 16px 8px', display:'flex', alignItems:'center', gap:10,
+                }}>
+                  <h4 style={{
+                    margin:0, fontSize:12, fontFamily:'var(--mono)', letterSpacing:'.16em',
+                    textTransform:'uppercase', color:'var(--ink)', fontWeight:600,
+                  }}>Resultados</h4>
+                  <span className="mono" style={{fontSize:11, color:'var(--ink-mute)'}}>{filterPlans(window.PLANS).length}</span>
+                </div>
+                <div style={{
+                  display:'flex', flexDirection:'column', gap:14, padding:'6px 16px 28px',
+                }}>
+                  {filterPlans(window.PLANS).map((p, i) => (
+                    <div key={p.id} className="anim-slide" style={{ animationDelay: `${i*40}ms` }}>
+                      <PlanCard plan={p} onOpen={onOpen}/>
+                    </div>
+                  ))}
+                  {!filterPlans(window.PLANS).length && (
+                    <div style={{
+                      padding:'40px 20px', textAlign:'center', color:'var(--ink-mute)', fontSize:13,
+                    }}>
+                      No hay planes que coincidan con tu búsqueda.
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <AhoraMismo plans={window.PLANS} onOpen={onOpen} />
+                {window.SECTIONS.map(s => (
+                  <SectionRail key={s.id} section={s} plans={plansBySection[s.id]} onOpen={onOpen}/>
+                ))}
+                <div style={{ height:28 }}/>
+              </>
+            )}
           </>
         ) : (
           <>
@@ -472,22 +566,22 @@ function HomeScreen({ onOpen, onNav, screen }) {
                 textTransform:'uppercase', color:'var(--ink)', fontWeight:600,
               }}>Curados para hoy</h4>
               <div style={{ flex:1, height:.5, background:'var(--line)' }}/>
-              <span className="mono" style={{fontSize:11, color:'var(--ink-mute)'}}>{sectionPlans.length}</span>
+              <span className="mono" style={{fontSize:11, color:'var(--ink-mute)'}}>{filterPlans(sectionPlans).length}</span>
             </div>
 
             <div style={{
               display:'flex', flexDirection:'column', gap:14, padding:'6px 16px 28px',
             }}>
-              {sectionPlans.map((p, i) => (
+              {filterPlans(sectionPlans).map((p, i) => (
                 <div key={p.id} className="anim-slide" style={{ animationDelay: `${i*40}ms` }}>
                   <PlanCard plan={p} onOpen={onOpen}/>
                 </div>
               ))}
-              {!sectionPlans.length && (
+              {!filterPlans(sectionPlans).length && (
                 <div style={{
                   padding:'40px 20px', textAlign:'center', color:'var(--ink-mute)', fontSize:13,
                 }}>
-                  No hay planes en esta sección hoy.
+                  No hay planes en esta sección con el filtro seleccionado.
                 </div>
               )}
             </div>
