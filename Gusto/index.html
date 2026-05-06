@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>RADAR ASU — HOY en Asunción</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5F0E6;
+    --panel: #FBF7EF;
+    --panel-2: #EFE8D9;
+    --line: #E4DCC9;
+    --line-2: #D2C7AE;
+    --ink: #1A1814;
+    --ink-dim: #5a5648;
+    --ink-mute: #8a8472;
+    --gold: #B8892B;
+    --gold-deep: #8F6A1E;
+    --danger: #C4422E;
+    --success: #2E7D4F;
+    --radius: 14px;
+    --mono: 'JetBrains Mono', monospace;
+    --serif: 'Instrument Serif', serif;
+    --sans: 'Inter', -apple-system, system-ui, sans-serif;
+  }
+  html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);margin:0;padding:0;-webkit-font-smoothing:antialiased}
+  *{box-sizing:border-box}
+
+  @keyframes slideUp {
+    from { transform: translateY(12px); opacity: 0 }
+    to { transform: translateY(0); opacity: 1 }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0 } to { opacity: 1 }
+  }
+  @keyframes radar-pulse {
+    0% { transform: scale(1); opacity: .9 }
+    70% { transform: scale(2.6); opacity: 0 }
+  }
+
+  .anim-slide { animation: slideUp .45s cubic-bezier(.2,.7,.2,1) both }
+  .anim-fade { animation: fadeIn .3s ease both }
+
+  .stripe-tile{
+    position:relative;overflow:hidden;
+    background:
+      repeating-linear-gradient(135deg,
+        rgba(184,137,43,.09) 0 2px,
+        rgba(184,137,43,0) 2px 14px),
+      linear-gradient(180deg, #EFE8D9 0%, #E4DCC9 100%);
+    border:.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--ink-dim);font-size:14px;
+  }
+
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+        border:.5px solid var(--line-2);background:var(--panel);color:var(--ink-dim);
+        font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;transition:all .15s}
+  .chip:hover{border-color:var(--ink-mute);color:var(--ink)}
+  .chip[data-active="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  .btn{appearance:none;border:0;padding:10px 16px;border-radius:10px;font-weight:600;font-size:13px;
+       cursor:pointer;transition:all .15s;font-family:inherit}
+  .btn:active{transform:scale(.98)}
+  .btn-gold{background:var(--ink);color:var(--bg)}
+  .btn-gold:hover{background:#000}
+
+  .hr{height:.5px;background:var(--line);border:0;margin:0}
+  ::-webkit-scrollbar{width:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#D2C7AE;border-radius:10px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo } = React;
+
+// ─────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────
+
+const CATS = {
+  afteroffice:  { id:'afteroffice',  label:'After Office', dot:'◐' },
+  nightlife:    { id:'nightlife',    label:'Nightlife',    dot:'◆' },
+  food:         { id:'food',         label:'Food',         dot:'◉' },
+  livemusic:    { id:'livemusic',    label:'Live Music',   dot:'♪' },
+  family:       { id:'family',       label:'Family',       dot:'✦' },
+  chill:        { id:'chill',        label:'Chill',        dot:'○' },
+  datenight:    { id:'datenight',    label:'Date Night',   dot:'❖' },
+};
+
+const SECTIONS = [
+  { id:'cultura',     label:'Cultura',     glyph:'◈', kicker:'Arte, teatro y cine',       blurb:'Lo mejor de la escena cultural de Asu.' },
+  { id:'musica',      label:'Música',      glyph:'♪', kicker:'Shows y DJs esta noche',    blurb:'De jazz acústico a techno hasta las 5.' },
+  { id:'familia',     label:'En familia',  glyph:'✦', kicker:'Planes para todas las edades', blurb:'Ferias, talleres y aire libre.' },
+  { id:'gastronomia', label:'Gastronomía', glyph:'◉', kicker:'Mesas, tastings y brunch',  blurb:'Los sabores que marcan la semana.' },
+];
+
+const PLANS = [
+  {id:'p1', title:'After office con DJ en vivo', venue:'Sacramento Brewing Co.', neighborhood:'Villa Morra', cat:'afteroffice', section:'musica', time:'Empieza 19:00', timeRaw:'19:00', status:'live', heat:82, minutes:28, promo:'2×1 en tragos', price:'Gs 45.000', cta:'Reservar', description:'Terraza abierta, set de house hasta medianoche.', sponsor:false, distanceKm:2.1},
+  {id:'p2', title:'Jazz acústico bajo las luces', venue:'Bolsi', neighborhood:'Centro', cat:'livemusic', section:'musica', time:'Empieza 21:30', timeRaw:'21:30', status:'soon', heat:64, minutes:118, promo:null, price:'Gs 80.000', cta:'Reservar', description:'Sesión de trío en el salón principal.', sponsor:true, distanceKm:3.4},
+  {id:'p3', title:'Cena degustación 5 tiempos', venue:'Tierra Colorada', neighborhood:'Las Mercedes', cat:'datenight', section:'gastronomia', time:'Empieza 20:00', timeRaw:'20:00', status:'almost-full', heat:94, minutes:65, promo:null, price:'Gs 380.000 p/p', cta:'Reservar', description:'Menú de autor con maridaje opcional.', sponsor:false, distanceKm:4.2},
+  {id:'p4', title:'Feria de food trucks', venue:'Paseo La Galería', neighborhood:'Manorá', cat:'family', section:'familia', time:'Ahora', timeRaw:'18:00', status:'live', heat:48, minutes:-45, promo:'Niños entran gratis', price:'Entrada libre', cta:'Ir ahora', description:'12 food trucks, zona de juegos, música en vivo.', sponsor:false, distanceKm:5.0},
+  {id:'p5', title:'Noche electrónica — línea completa', venue:'Kilkenny', neighborhood:'Villa Morra', cat:'nightlife', section:'musica', time:'Empieza 23:00', timeRaw:'23:00', status:'soon', heat:72, minutes:265, promo:'Entrada libre antes de 00:00', price:'Gs 60.000', cta:'Ver lineup', description:'Cuatro DJs locales. Sala principal + patio.', sponsor:false, distanceKm:2.6},
+  {id:'p6', title:'Café de especialidad + brunch', venue:'Café Literario', neighborhood:'Carmelitas', cat:'chill', section:'gastronomia', time:'Ahora', timeRaw:'10:00', status:'live', heat:38, minutes:-120, promo:null, price:'Gs 55.000', cta:'Ir ahora', description:'Granos de origen paraguayo, brunch servido.', sponsor:false, distanceKm:1.4},
+  {id:'p7', title:'Sunset en la terraza', venue:'La Casona del Lago', neighborhood:'Ykua Satí', cat:'datenight', section:'gastronomia', time:'Empieza 18:30', timeRaw:'18:30', status:'soon', heat:56, minutes:-8, promo:null, price:'Gs 120.000', cta:'Reservar', description:'Cocteles de autor, vista al lago, set acústico.', sponsor:false, distanceKm:6.8},
+  {id:'p8', title:'Van Gogh — experiencia inmersiva', venue:'Centro Cultural Paraguayo Japonés', neighborhood:'Trinidad', cat:'chill', section:'cultura', time:'18:00 · 20:00 · 22:00', timeRaw:'18:00', status:'live', heat:76, minutes:22, promo:null, price:'Gs 95.000', cta:'Comprar', description:'Proyección 360° sobre la obra del maestro.', sponsor:true, distanceKm:5.4},
+  {id:'p9', title:'Teatro: "La casa de Bernarda Alba"', venue:'Teatro Municipal', neighborhood:'Centro', cat:'chill', section:'cultura', time:'Empieza 21:00', timeRaw:'21:00', status:'soon', heat:68, minutes:155, promo:null, price:'Gs 70.000', cta:'Reservar', description:'Versión paraguaya de la obra de Lorca.', sponsor:false, distanceKm:3.1},
+  {id:'p10', title:'Ciclo de cine iberoamericano', venue:'Cinemateca Nacional', neighborhood:'Sajonia', cat:'chill', section:'cultura', time:'Empieza 19:30', timeRaw:'19:30', status:'soon', heat:42, minutes:88, promo:'Entrada con descuento', price:'Gs 25.000', cta:'Ver función', description:'Ciclo de 5 películas premiadas.', sponsor:false, distanceKm:4.6},
+  {id:'p11', title:'Taller de cerámica para chicos', venue:'Manzana de la Rivera', neighborhood:'Centro', cat:'family', section:'familia', time:'Empieza 16:00', timeRaw:'16:00', status:'soon', heat:35, minutes:-95, promo:null, price:'Gs 40.000', cta:'Inscribir', description:'Para niños de 6 a 12 años.', sponsor:false, distanceKm:3.8},
+  {id:'p12', title:'Domingo de picnic en el Jardín Botánico', venue:'Jardín Botánico', neighborhood:'San Lorenzo', cat:'family', section:'familia', time:'10:00 – 18:00', timeRaw:'10:00', status:'live', heat:52, minutes:-180, promo:'Entrada libre', price:'Gratis', cta:'Ir ahora', description:'Animación infantil, zoo, senderos.', sponsor:false, distanceKm:9.2},
+  {id:'p13', title:'Rock nacional: Paiko + Los Brujos', venue:'Jockey Club', neighborhood:'Asunción', cat:'livemusic', section:'musica', time:'Empieza 22:00', timeRaw:'22:00', status:'soon', heat:88, minutes:200, promo:null, price:'Gs 150.000', cta:'Comprar', description:'Doble show de dos clásicos.', sponsor:false, distanceKm:7.3},
+  {id:'p14', title:'Noche de parrilla + asado abierto', venue:'Don Vito Parrilla', neighborhood:'Lambaré', cat:'food', section:'gastronomia', time:'Empieza 20:00', timeRaw:'20:00', status:'soon', heat:66, minutes:70, promo:'Bebida incluida', price:'Gs 180.000', cta:'Reservar', description:'Menú libre de asado paraguayo.', sponsor:false, distanceKm:6.0},
+];
+
+const FILTERS = [
+  { id:'all',         label:'Todo' },
+  { id:'afteroffice', label:'After Office' },
+  { id:'nightlife',   label:'Nightlife' },
+  { id:'food',        label:'Food' },
+  { id:'livemusic',   label:'Live Music' },
+  { id:'family',      label:'Familia' },
+  { id:'chill',       label:'Chill' },
+  { id:'datenight',   label:'Date Night' },
+];
+
+// ─────────────────────────────────────────────────────────────
+// COMPONENTS
+// ─────────────────────────────────────────────────────────────
+
+function StatusPill({ status, minutes }) {
+  if (status === 'live') {
+    return (
+      <span style={{
+        display:'inline-flex', alignItems:'center', gap:6, padding:'4px 9px',
+        background:'rgba(255,90,90,.12)', border:'.5px solid rgba(255,90,90,.4)',
+        color:'#ff7a7a', borderRadius:999, fontSize:10.5, fontFamily:'var(--mono)',
+        letterSpacing:'.08em', textTransform:'uppercase', fontWeight:600,
+      }}>
+        🔴 EN VIVO
+      </span>
+    );
+  }
+  if (status === 'almost-full') {
+    return (
+      <span style={{
+        display:'inline-flex', alignItems:'center', gap:6, padding:'4px 9px',
+        background:'rgba(184,137,43,.1)', border:'.5px solid rgba(184,137,43,.4)',
+        color:'var(--gold)', borderRadius:999, fontSize:10.5, fontFamily:'var(--mono)',
+        letterSpacing:'.08em', textTransform:'uppercase', fontWeight:600,
+      }}>
+        ▲ CASI LLENO
+      </span>
+    );
+  }
+  return null;
+}
+
+function CatLabel({ cat }) {
+  return (
+    <span className="chip" data-active="false" style={{fontSize:11}}>
+      <span>{cat.dot}</span> {cat.label}
+    </span>
+  );
+}
+
+function HeatBar({ pct }) {
+  return (
+    <div style={{
+      width:'100%', height:4, background:'var(--line)', borderRadius:2, overflow:'hidden',
+    }}>
+      <div style={{
+        height:'100%',
+        background: pct > 75 ? '#ff6b6b' : pct > 50 ? 'var(--gold)' : '#2ecc71',
+        width: `${pct}%`,
+      }}/>
+    </div>
+  );
+}
+
+function PlanCard({ plan, onOpen }) {
+  const cat = CATS[plan.cat];
+  return (
+    <article
+      onClick={() => onOpen && onOpen(plan)}
+      style={{
+        background:'var(--panel)',
+        border:'.5px solid var(--line)',
+        borderRadius:'var(--radius)',
+        overflow:'hidden',
+        cursor:'pointer',
+        transition:'all .2s',
+      }}
+      onMouseEnter={(e)=>{ e.currentTarget.style.borderColor = 'var(--line-2)'; e.currentTarget.style.transform = 'translateY(-2px)' }}
+      onMouseLeave={(e)=>{ e.currentTarget.style.borderColor = 'var(--line)'; e.currentTarget.style.transform = 'translateY(0)' }}
+    >
+      <div style={{ position:'relative', background:'linear-gradient(135deg, #EFE8D9, #E4DCC9)', height:140, display:'flex', alignItems:'center', justifyContent:'center', fontSize:48 }}>
+        📍
+        {plan.sponsor && (
+          <div style={{
+            position:'absolute', top:10, right:10,
+            fontFamily:'var(--mono)', fontSize:9, color:'var(--ink-dim)',
+            background:'var(--panel)', border:'.5px solid var(--line-2)',
+            padding:'3px 7px', borderRadius:4, letterSpacing:'.12em', textTransform:'uppercase',
+          }}>
+            Destacado
+          </div>
+        )}
+        {plan.promo && (
+          <div style={{
+            position:'absolute', bottom:10, left:10,
+            background:'var(--ink)', color:'var(--bg)',
+            fontFamily:'var(--mono)', fontSize:10, fontWeight:600,
+            padding:'5px 9px', borderRadius:4, letterSpacing:'.05em',
+          }}>
+            ◉ {plan.promo}
+          </div>
+        )}
+      </div>
+
+      <div style={{ padding:'14px 16px 16px' }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:10 }}>
+          <CatLabel cat={cat} />
+          <StatusPill status={plan.status} minutes={plan.minutes} />
+        </div>
+
+        <h3 style={{
+          margin:'0 0 6px', fontSize:17, fontWeight:600, lineHeight:1.25, letterSpacing:'-.01em',
+        }}>{plan.title}</h3>
+
+        <div style={{
+          display:'flex', alignItems:'center', gap:8, marginBottom:12,
+          fontSize:13, color:'var(--ink-dim)',
+        }}>
+          <span style={{ color:'var(--ink)' }}>{plan.venue}</span>
+          <span style={{ color:'var(--ink-mute)' }}>·</span>
+          <span>{plan.neighborhood}</span>
+          <span style={{ color:'var(--ink-mute)' }}>·</span>
+          <span style={{fontSize:11, fontFamily:'var(--mono)'}}>{plan.distanceKm} km</span>
+        </div>
+
+        <hr className="hr" style={{ margin:'0 -16px' }}/>
+
+        <div style={{
+          display:'flex', alignItems:'center', justifyContent:'space-between',
+          marginTop:12,
+        }}>
+          <div>
+            <div style={{ fontSize:11, color:'var(--ink-mute)', marginBottom:2, fontFamily:'var(--mono)', letterSpacing:'.08em' }}>
+              {plan.time.toUpperCase()}
+            </div>
+            <div style={{ fontSize:12.5, color:'var(--ink-dim)' }}>{plan.price}</div>
+          </div>
+          <button
+            onClick={(e) => { e.stopPropagation(); onOpen && onOpen(plan); }}
+            className="btn btn-gold"
+          >
+            {plan.cta} →
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function PlanDetail({ plan, onClose }) {
+  if (!plan) return null;
+  const cat = CATS[plan.cat];
+
+  return (
+    <div
+      style={{
+        position:'fixed',
+        inset:0,
+        background:'rgba(0,0,0,0.5)',
+        backdropFilter:'blur(4px)',
+        display:'flex',
+        alignItems:'flex-end',
+        zIndex:1000,
+      }}
+      onClick={onClose}
+    >
+      <div
+        style={{
+          width:'100%',
+          maxHeight:'90vh',
+          background:'var(--bg)',
+          borderRadius:'20px 20px 0 0',
+          display:'flex',
+          flexDirection:'column',
+          animation:'slideUp .3s ease',
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div style={{
+          padding:'12px 16px',
+          display:'flex',
+          justifyContent:'space-between',
+          alignItems:'center',
+          borderBottom:'.5px solid var(--line)',
+        }}>
+          <div style={{fontSize:20, fontWeight:600}}>📍 {plan.venue}</div>
+          <button
+            onClick={onClose}
+            style={{
+              width:32, height:32, borderRadius:'50%', border:'none',
+              background:'var(--panel)', cursor:'pointer', fontSize:16,
+            }}
+          >
+            ✕
+          </button>
+        </div>
+
+        <div style={{ flex:1, overflow:'auto', padding:'16px' }}>
+          <h2 style={{ margin:'0 0 8px', fontSize:24, fontWeight:700 }}>
+            {plan.title}
+          </h2>
+          <p style={{
+            margin:'0 0 16px',
+            fontSize:13,
+            color:'var(--ink-dim)',
+          }}>
+            {plan.description}
+          </p>
+
+          <div style={{ marginBottom:20 }}>
+            <h4 style={{ margin:'0 0 10px', fontSize:13, fontWeight:600 }}>Detalles</h4>
+            <div style={{
+              display:'grid',
+              gridTemplateColumns:'1fr 1fr',
+              gap:'12px',
+            }}>
+              <div style={{ padding:'10px', background:'var(--panel)', borderRadius:'var(--radius)' }}>
+                <div style={{ fontSize:12, color:'var(--ink-dim)' }}>Ocupación</div>
+                <div style={{ fontSize:16, fontWeight:600, marginTop:4 }}>{plan.heat}%</div>
+                <div style={{ marginTop:6 }}><HeatBar pct={plan.heat}/></div>
+              </div>
+              <div style={{ padding:'10px', background:'var(--panel)', borderRadius:'var(--radius)' }}>
+                <div style={{ fontSize:12, color:'var(--ink-dim)' }}>Precio</div>
+                <div style={{ fontSize:16, fontWeight:600, marginTop:4 }}>{plan.price}</div>
+              </div>
+              <div style={{ padding:'10px', background:'var(--panel)', borderRadius:'var(--radius)' }}>
+                <div style={{ fontSize:12, color:'var(--ink-dim)' }}>Hora</div>
+                <div style={{ fontSize:14, fontWeight:600, marginTop:4 }}>{plan.timeRaw}</div>
+              </div>
+              <div style={{ padding:'10px', background:'var(--panel)', borderRadius:'var(--radius)' }}>
+                <div style={{ fontSize:12, color:'var(--ink-dim)' }}>Distancia</div>
+                <div style={{ fontSize:14, fontWeight:600, marginTop:4 }}>{plan.distanceKm} km</div>
+              </div>
+            </div>
+          </div>
+
+          {plan.promo && (
+            <div style={{ padding:12, background:'rgba(184,137,43,.1)', borderRadius:'var(--radius)', marginBottom:16 }}>
+              <div style={{ fontWeight:600, color:'var(--gold)' }}>✨ Promoción</div>
+              <div style={{ fontSize:13, marginTop:4 }}>{plan.promo}</div>
+            </div>
+          )}
+        </div>
+
+        <div style={{
+          padding:'12px 16px 20px',
+          borderTop:'.5px solid var(--line)',
+          display:'flex',
+          gap:8,
+        }}>
+          <button
+            onClick={onClose}
+            className="btn"
+            style={{
+              flex:1,
+              background:'var(--panel)',
+              border:'.5px solid var(--line)',
+            }}
+          >
+            Cerrar
+          </button>
+          <button
+            className="btn btn-gold"
+            style={{ flex:1 }}
+          >
+            Guardar ♡
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HomeScreen() {
+  const [searchText, setSearchText] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [selectedPlan, setSelectedPlan] = useState(null);
+
+  const filterPlans = (plans) => {
+    return plans.filter(p => {
+      const matchesSearch = searchText === '' ||
+        p.title.toLowerCase().includes(searchText.toLowerCase()) ||
+        p.venue.toLowerCase().includes(searchText.toLowerCase()) ||
+        p.neighborhood.toLowerCase().includes(searchText.toLowerCase());
+      const matchesCategory = filter === 'all' || p.cat === filter;
+      return matchesSearch && matchesCategory;
+    });
+  };
+
+  const filteredPlans = filterPlans(PLANS);
+
+  return (
+    <div style={{
+      minHeight:'100vh',
+      background:'var(--bg)',
+      display:'flex',
+      flexDirection:'column',
+    }}>
+      {/* Header */}
+      <div style={{ padding:'16px', borderBottom:'.5px solid var(--line)' }}>
+        <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:14 }}>
+          <div style={{ fontSize:24, fontWeight:700 }}>📡</div>
+          <div>
+            <h1 style={{ margin:0, fontSize:22, fontWeight:700 }}>RADAR·ASU</h1>
+            <p style={{ margin:'2px 0 0', fontSize:11, color:'var(--ink-dim)', fontFamily:'var(--mono)' }}>HOY EN ASUNCIÓN</p>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div style={{ position:'relative' }}>
+          <input
+            type="text"
+            placeholder="Buscar planes, venues..."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            style={{
+              width:'100%',
+              padding:'10px 12px 10px 36px',
+              fontSize:14,
+              border:'.5px solid var(--line)',
+              borderRadius:'var(--radius)',
+              background:'var(--panel)',
+              color:'var(--ink)',
+              fontFamily:'inherit',
+              transition:'border-color .2s',
+            }}
+            onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--line-2)' }}
+            onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--line)' }}
+          />
+          <span style={{
+            position:'absolute',
+            left:12,
+            top:'50%',
+            transform:'translateY(-50%)',
+            color:'var(--ink-dim)',
+            pointerEvents:'none',
+          }}>
+            🔍
+          </span>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div style={{
+        padding:'12px 16px',
+        borderBottom:'.5px solid var(--line)',
+        display:'flex',
+        gap:8,
+        overflowX:'auto',
+        scrollbarWidth:'none',
+      }}>
+        {FILTERS.map(f => (
+          <button
+            key={f.id}
+            onClick={() => setFilter(f.id)}
+            className="chip"
+            data-active={filter === f.id}
+            style={{ cursor:'pointer' }}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Results count */}
+      <div style={{
+        padding:'12px 16px',
+        fontSize:12,
+        color:'var(--ink-dim)',
+        fontFamily:'var(--mono)',
+        borderBottom:'.5px solid var(--line)',
+      }}>
+        {filteredPlans.length} {filteredPlans.length === 1 ? 'plan' : 'planes'} encontrados
+      </div>
+
+      {/* Plans list */}
+      <div style={{
+        flex:1,
+        overflowY:'auto',
+        padding:'12px 16px',
+        display:'flex',
+        flexDirection:'column',
+        gap:12,
+      }}>
+        {filteredPlans.length > 0 ? (
+          filteredPlans.map((plan, i) => (
+            <div key={plan.id} className="anim-slide" style={{ animationDelay:`${i*40}ms` }}>
+              <PlanCard plan={plan} onOpen={setSelectedPlan} />
+            </div>
+          ))
+        ) : (
+          <div style={{
+            flex:1,
+            display:'flex',
+            alignItems:'center',
+            justifyContent:'center',
+            color:'var(--ink-mute)',
+            textAlign:'center',
+            fontSize:14,
+          }}>
+            <div>
+              <div style={{ fontSize:40, marginBottom:8 }}>🔍</div>
+              <div>No hay planes que coincidan</div>
+              <div style={{ fontSize:12, marginTop:4 }}>Intenta con otra búsqueda o categoría</div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <PlanDetail plan={selectedPlan} onClose={() => setSelectedPlan(null)} />
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────────────────────
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <HomeScreen />
+);
+</script>
+</body>
+</html>
